@@ -118,3 +118,21 @@ describe("settings drive date interpretation", () => {
         assert.equal(date.toDateString(), "Wed Dec 14 2022");
     });
 });
+
+describe("text direction setting", () => {
+    test("defaults to left-to-right, so existing users see no change", () => {
+        assert.equal(DEFAULT_SETTINGS.textDirection, "ltr");
+        assert.equal(sanitizeSettings(V160_SAVED_SETTINGS).textDirection, "ltr");
+    });
+
+    test("keeps right-to-left and automatic", () => {
+        assert.equal(sanitizeSettings({ textDirection: "rtl" }).textDirection, "rtl");
+        assert.equal(sanitizeSettings({ textDirection: "auto" }).textDirection, "auto");
+    });
+
+    test("rejects anything else", () => {
+        assert.deepEqual(SETTING_OPTIONS.textDirection, ["ltr", "rtl", "auto"]);
+        assert.equal(sanitizeSettings({ textDirection: "\"><img onerror=1>" }).textDirection, "ltr");
+        assert.equal(sanitizeSettings({ textDirection: "RTL" }).textDirection, "ltr");
+    });
+});

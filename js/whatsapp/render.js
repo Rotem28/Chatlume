@@ -86,7 +86,7 @@ function renderMessageRow(item, isFirst) {
     if (item.text) {
         textHtml = CALL_PATTERN.test(item.text)
             ? renderCallCard(item.text)
-            : `<div class="msg-text ${item.mediaItems.length ? "" : "has-meta"}">${renderMessageText(item.text)}</div>`;
+            : `<div class="msg-text ${item.mediaItems.length ? "" : "has-meta"}" dir="${state.settings.textDirection}">${renderMessageText(item.text)}</div>`;
     }
     const mediaHtml = item.mediaItems.length ? renderMediaStack(item.mediaItems) : "";
     const readTick = item.isMe && state.settings.showReadTicks ? '<i class="ph-bold ph-checks" style="color:#53bdeb"></i>' : "";

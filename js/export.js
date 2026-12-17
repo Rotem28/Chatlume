@@ -35,12 +35,13 @@ export async function exportChatAsHTML({
   title = 'Chat',
   messageCount = 0,
   messages = [],
+  textDirection = 'ltr',
 } = {}) {
   const today = new Date();
   const dateStamp = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
   const baseFilename = `chatlume-${filenameSlug(title) || 'export'}-${dateStamp}`;
   const buildDocument = (mediaPaths) =>
-    buildExportDocument({ theme, colorScheme, title, messageCount, messages, today, mediaPaths });
+    buildExportDocument({ theme, colorScheme, title, messageCount, messages, today, mediaPaths, textDirection });
 
   if (!includeAttachments) {
     const html = buildDocument(new Map());
@@ -146,7 +147,7 @@ const MEDIA_LABELS = {
 };
 
 // ── Document builder ─────────────────────────────────────────────────────────
-function buildExportDocument({ theme, colorScheme, title, messageCount, messages, today, mediaPaths }) {
+function buildExportDocument({ theme, colorScheme, title, messageCount, messages, today, mediaPaths, textDirection = 'ltr' }) {
   const isIg = theme === 'instagram';
   const isLight = colorScheme === 'light';
   const exportedAt = today.toLocaleString(undefined, {
@@ -154,7 +155,7 @@ function buildExportDocument({ theme, colorScheme, title, messageCount, messages
     hour: '2-digit', minute: '2-digit',
   });
 
-  const body = renderMessages(messages, theme, mediaPaths);
+  const body = renderMessages(messages, theme, mediaPaths, textDirection);
   const includedCount = mediaPaths.size;
   const hasMedia = messages.some((item) => item?.media?.length);
   const mediaNotice = includedCount
@@ -192,7 +193,11 @@ ${body}
 }
 
 // ── Message rendering ────────────────────────────────────────────────────────
-function renderMessages(messages, theme, mediaPaths) {
+// "ltr" | "rtl" | "auto" (Settings › Text Direction); anything else → "ltr".
+const TEXT_DIRECTIONS = ['ltr', 'rtl', 'auto'];
+
+function renderMessages(messages, theme, mediaPaths, textDirection = 'ltr') {
+  const dir = TEXT_DIRECTIONS.includes(textDirection) ? textDirection : 'ltr';
   let lastSender = null;
   const out = [];
 
@@ -217,7 +222,7 @@ function renderMessages(messages, theme, mediaPaths) {
     const senderHtml = !item.isMe && isFirst && item.sender
       ? `<div class="ce-sender" style="color:${escapeAttr(item.color || '#888')}">${escapeHtml(item.sender)}</div>`
       : '';
-    const textHtml = item.text ? `<div class="ce-text">${renderText(item.text, theme)}</div>` : '';
+    const textHtml = item.text ? `<div class="ce-text" dir="${dir}">${renderText(item.text, theme)}</div>` : '';
     const mediaHtml = (item.media && item.media.length) ? renderMediaCards(item.media, mediaPaths) : '';
     const shareHtml = item.shareLink || item.shareText ? renderShare(item.shareLink, item.shareText) : '';
     const reactionsHtml = (item.reactions && item.reactions.length) ? renderReactions(item.reactions) : '';
@@ -374,6 +379,8 @@ a{color:${t.link};}
 .ce-sender{font-size:12.8px;font-weight:600;margin-bottom:3px;}
 .ce-text a{color:${t.textLink};text-decoration:underline;}
 .ce-text{white-space:normal;}
+.ce-bubble:has(> .ce-text:dir(rtl)) > .ce-time{text-align:left;}
+.ce-bubble:has(> .ce-text:dir(rtl)) > .ce-sender{text-align:right;}
 .ce-time{font-size:10.5px;color:${t.muted};opacity:0.7;text-align:right;margin-top:3px;}
 .ce-row.sent .ce-time{color:${t.sentMuted};opacity:1;}
 .ce-row.sent .ce-media-label,.ce-row.sent .ce-media-name{color:${t.sentMuted};}

@@ -60,6 +60,41 @@ try {
     const errors = page.logs.filter((l) => l.type === "exception" || /ZIP reader couldn't be loaded/.test(l.text));
     check("no ZIP-loader errors or exceptions", errors.length === 0, JSON.stringify(errors.slice(0, 3)));
 
+    // ═══ Settings › Text Direction ═══════════════════════════════════════════
+    await loadZip("WhatsApp Chat with Hebrew Android.zip");
+    const setDirection = async (value) => {
+        await page.eval(`(() => { const s = document.getElementById("setting-text-direction"); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+        await sleep(500);
+    };
+    const layout = () => page.eval(`(() => {
+        const texts = [...document.querySelectorAll("#viewport .msg-text.has-meta")];
+        const last = texts[texts.length - 1];
+        const bubble = last.closest(".bubble").getBoundingClientRect();
+        const meta = last.closest(".bubble").querySelector(".meta").getBoundingClientRect();
+        return {
+            dirs: [...new Set(texts.map((t) => t.getAttribute("dir")))],
+            align: getComputedStyle(last).direction,
+            metaSide: meta.left - bubble.left < bubble.right - meta.right ? "left" : "right"
+        };
+    })()`);
+    check("direction: the setting is in the Settings drawer, Left by default",
+        await page.eval(`document.getElementById("setting-text-direction")?.value`) === "ltr");
+    let d = await layout();
+    check("direction: Left → dir=ltr, time on the right", d.dirs.join() === "ltr" && d.align === "ltr" && d.metaSide === "right", JSON.stringify(d));
+    await setDirection("rtl");
+    d = await layout();
+    check("direction: Right → dir=rtl, time moves to the left", d.dirs.join() === "rtl" && d.align === "rtl" && d.metaSide === "left", JSON.stringify(d));
+    await setDirection("auto");
+    d = await layout();
+    check("direction: Auto → Hebrew text resolves right-to-left", d.dirs.join() === "auto" && d.align === "rtl" && d.metaSide === "left", JSON.stringify(d));
+    await setDirection("rtl");
+    await loadZip("WhatsApp Chat with Hebrew Android.zip");
+    d = await layout();
+    check("direction: the choice is kept after a reload",
+        await page.eval(`document.getElementById("setting-text-direction").value`) === "rtl" && d.dirs.join() === "rtl", JSON.stringify(d));
+    await page.screenshot("phase4-text-direction-rtl");
+    await setDirection("ltr");
+
     // ═══ Connection lost after the page opened ═══════════════════════════════
     // Open the viewer online, then cut every connection — the site's own server
     // included — and only then open a .zip and ask for the Wrapped image.
