@@ -26,7 +26,7 @@ import { countEmojis } from "../shared/emoji.js?v=1.10.1";
 import { tailRange } from "../shared/virtual-list.js?v=1.10.1";
 import { MAX_RENDERED_ITEMS, state } from "./state.js?v=1.10.1";
 import { reinferDateOrder } from "./format.js?v=1.10.1";
-import { createMissingMediaItem, resolveAttachment } from "./media.js?v=1.10.1";
+import { createMissingMediaItem, findMediaByName, resolveAttachment } from "./media.js?v=1.10.1";
 import { generateStats } from "./stats.js?v=1.10.1";
 import { updateLoadingCopy } from "./ui.js?v=1.10.1";
 
@@ -79,7 +79,8 @@ export function parseMessageContent(content, isContinuation = false) {
         return { text: "", mediaItems };
     }
 
-    const attachments = extractAttachmentTokens(text);
+    // Unknown-language labels count only when the file is really in the ZIP.
+    const attachments = extractAttachmentTokens(text, (name) => Boolean(findMediaByName(name)));
     attachments.forEach((attachment) => {
         const mediaItem = resolveAttachment(attachment.fileName);
         mediaItems.push(mediaItem);

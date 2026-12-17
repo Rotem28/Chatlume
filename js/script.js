@@ -27,6 +27,7 @@ import { $, isVisible } from "./shared/dom.js?v=1.10.1";
 import { showCompatBannerIfNeeded } from "./shared/compat.js?v=1.10.1";
 import { overlayOf, popOverlayState } from "./shared/history.js?v=1.10.1";
 import { runSplashLoader } from "./shared/splash.js?v=1.10.1";
+import { warmOfflineLibraries } from "./shared/offline.js?v=1.10.1";
 import { createThemeController } from "./shared/theme.js?v=1.10.1";
 import { state } from "./whatsapp/state.js?v=1.10.1";
 import { cleanupMediaStore, closeMediaModal, handleMessageListClick } from "./whatsapp/media.js?v=1.10.1";
@@ -107,6 +108,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     syncSettingsControls();
     document.querySelectorAll("[data-app-version]").forEach((el) => { el.textContent = `v${APP_VERSION}`; });
     runSplashLoader();
+    warmOfflineLibraries();
     showCompatBannerIfNeeded();
     if (isMobileLayout()) {
         setSidebarState(true);

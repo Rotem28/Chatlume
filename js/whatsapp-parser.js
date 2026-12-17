@@ -484,23 +484,74 @@ export function inferDateOrder(dateLabels, { calendar = "auto", tieBreak = "DMY"
 // ─── Attachments ─────────────────────────────────────────────────────────────
 
 /**
- * Attachment references in message text: iOS `<attached: name>` tokens and
- * Android `name (file attached)` lines.
+ * The words WhatsApp writes beside an attachment, per export language.
+ * iOS wraps the file name: `<attached: IMG.jpg>` / `<מצורף: IMG.jpg>`.
+ * Android follows it: `IMG.jpg (file attached)` / `IMG.jpg (הקובץ מצורף)`.
+ * Compared after lower-casing and collapsing spaces.
  */
-export function extractAttachmentTokens(text) {
+const IOS_ATTACHMENT_LABELS = new Set([
+    "attached",          // English
+    "מצורף",             // Hebrew
+    "angehängt", "anhang", // German
+    "adjunto",           // Spanish
+    "anexado", "anexo",  // Portuguese
+    "allegato",          // Italian
+    "pièce jointe", "joint", // French
+    "bijgevoegd",        // Dutch
+    "прикреплено", "вложение", // Russian
+    "ekli", "eklendi",   // Turkish
+    "مرفق"               // Arabic
+]);
+
+const ANDROID_ATTACHMENT_LABELS = new Set([
+    "file attached",
+    "הקובץ מצורף", "קובץ מצורף",
+    "datei angehängt",
+    "archivo adjunto",
+    "arquivo anexado", "ficheiro anexado",
+    "file allegato",
+    "fichier joint",
+    "bestand bijgevoegd",
+    "файл прикреплён", "файл прикреплен", "файл добавлен",
+    "dosya ekli", "dosya eklendi",
+    "ملف مرفق", "الملف مرفق"
+]);
+
+// Bidi marks WhatsApp puts around names in right-to-left exports.
+const BIDI = "[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]*";
+// iOS names end at the closing ">"; Android names may contain anything but
+// parentheses (even "<" and ">"), as before.
+const IOS_FILE_NAME = "[^<>\\n]+?\\.[A-Za-z0-9]{2,5}";
+const ANDROID_FILE_NAME = "[^()\\n]+?\\.[A-Za-z0-9]{2,5}";
+
+const normalizeLabel = (label) => stripInvisible(label).trim().replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * Attachment references in message text: iOS `<label: name>` tokens and
+ * Android `name (label)` lines, in any of the export languages above.
+ *
+ * `isKnownFile(name)` is optional: when given, a reference with a label
+ * that is not in the lists (an export language not listed here) is still
+ * accepted if the named file really is in the ZIP. Without it, only known
+ * labels count, so ordinary text such as "see notes.pdf (page 2)" is never
+ * mistaken for an attachment.
+ */
+export function extractAttachmentTokens(text, isKnownFile = null) {
     const matches = [];
     const patterns = [
-        /<attached:\s*([^>]+)>/gi,
-        /\u200e?([^()\n]+?\.[a-z0-9]{2,5})\s+\((?:file attached|datei angehängt)\)/gi
+        { re: new RegExp(`<${BIDI}([^<>:\\n]{1,30}?)${BIDI}:\\s*${BIDI}(${IOS_FILE_NAME})${BIDI}\\s*>`, "gi"), labels: IOS_ATTACHMENT_LABELS },
+        { re: new RegExp(`${BIDI}(${ANDROID_FILE_NAME})${BIDI}\\s+${BIDI}\\(${BIDI}([^()\\n]{2,40}?)${BIDI}\\)`, "gi"), labels: ANDROID_ATTACHMENT_LABELS, fileFirst: true }
     ];
 
-    patterns.forEach((pattern) => {
+    patterns.forEach(({ re, labels, fileFirst }) => {
         let match;
-        while ((match = pattern.exec(text)) !== null) {
-            matches.push({
-                raw: match[0],
-                fileName: match[1].trim()
-            });
+        while ((match = re.exec(text)) !== null) {
+            const label = fileFirst ? match[2] : match[1];
+            const fileName = stripInvisible(fileFirst ? match[1] : match[2]).trim();
+            const known = labels.has(normalizeLabel(label));
+            if (known || (typeof isKnownFile === "function" && isKnownFile(fileName))) {
+                matches.push({ raw: match[0], fileName });
+            }
         }
     });
 

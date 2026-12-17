@@ -114,6 +114,30 @@ with zipfile.ZipFile(os.path.join(OUT, "WhatsApp Chat with Link Names.zip"), "w"
         "20/02/2024, 10:02 - Alice Smith: thanks Bob",
     ]) + "\n")
 
+# Hebrew-language exports: Android writes "name (הקובץ מצורף)", iOS writes
+# "<מצורף: name>", both with right-to-left marks around the names.
+he_photos = ["IMG-20240305-WA0001.jpg", "IMG-20240305-WA0002.jpg"]
+for i, name in enumerate(he_photos):
+    jpeg(os.path.join(MEDIA, name), 480, 360, 40 + i * 120)
+with zipfile.ZipFile(os.path.join(OUT, "WhatsApp Chat with Hebrew Android.zip"), "w") as z:
+    z.writestr("_chat.txt", "\n".join([
+        "05.03.2024, 09:00 - \u05e9\u05e8\u05d4: \u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1",
+        f"05.03.2024, 09:01 - \u05e9\u05e8\u05d4: \u200e{he_photos[0]} (\u05d4\u05e7\u05d5\u05d1\u05e5 \u05de\u05e6\u05d5\u05e8\u05e3)",
+        "\u05ea\u05e8\u05d0\u05d5 \u05d0\u05ea \u05d4\u05e0\u05d5\u05e3",
+        f"05.03.2024, 09:02 - \u05d3\u05e0\u05d9: \u200e{he_photos[1]} (\u05d4\u05e7\u05d5\u05d1\u05e5 \u05de\u05e6\u05d5\u05e8\u05e3)",
+    ]) + "\n")
+    for name in he_photos:
+        z.write(os.path.join(MEDIA, name), name)
+he_ios = ["00000002-PHOTO-2024-03-05-09-01-00.jpg", "00000003-PHOTO-2024-03-05-09-02-00.jpg"]
+with zipfile.ZipFile(os.path.join(OUT, "WhatsApp Chat - Hebrew iOS.zip"), "w") as z:
+    z.writestr("_chat.txt", "\n".join([
+        "[5.3.2024, 9:00:00] \u05e9\u05e8\u05d4: \u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1",
+        f"[5.3.2024, 9:01:00] \u05e9\u05e8\u05d4: \u200e<\u05de\u05e6\u05d5\u05e8\u05e3: {he_ios[0]}>",
+        f"[5.3.2024, 9:02:00] \u05d3\u05e0\u05d9: \u200e<\u05de\u05e6\u05d5\u05e8\u05e3: {he_ios[1]}>",
+    ]) + "\n")
+    for src, name in zip(he_photos, he_ios):
+        z.write(os.path.join(MEDIA, src), name)
+
 # single / empty
 with open(os.path.join(OUT, "WhatsApp Chat with Solo.txt"), "w") as f:
     f.write("01/01/2024, 10:00 - Solo Person: just one message\n")

@@ -355,7 +355,8 @@ describe("Instagram UI integration contracts", () => {
             "the ZIP library should load lazily and surface fetch failures through the import flow");
         assert.match(session, /await loadZip\(\)/);
         const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-        assert.ok(sw.includes(zip.match(/ZIP_JS_URL = "([^"]+)"/)[1]), "the pinned ZIP.js URL is cached for offline use");
+        assert.ok(sw.includes(zip.match(/ZIP_JS_PATH = "([^"]+)"/)[1]), "the bundled ZIP.js file is cached for offline use");
+        assert.doesNotMatch(zip, /https?:\/\//, "the ZIP reader ships with the site, not from a CDN");
         assert.match(session, /showErrorState\(/);
         assert.match(session, /showEmptyThreadState\(/);
     });

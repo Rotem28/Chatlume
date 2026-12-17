@@ -4,7 +4,7 @@
  * ============================================================================
  * A shareable summary graphic — messages, words, media, peak hour, top
  * emojis and top contributors — rendered as DOM and rasterised to a PNG
- * with html2canvas (loaded on first download, not at boot).
+ * with html2canvas (bundled with the site, see shared/html2canvas.js).
  * ============================================================================
  */
 import { $, escapeHtml } from "../shared/dom.js?v=1.10.1";
@@ -14,8 +14,8 @@ import { formatDateLabel } from "./format.js?v=1.10.1";
 import { getColor } from "./render.js?v=1.10.1";
 import { showToast } from "./ui.js?v=1.10.1";
 import { display, shownTitle } from "./anonymize.js?v=1.10.1";
+import { loadHtml2Canvas as loadLibrary } from "../shared/html2canvas.js?v=1.10.1";
 
-const HTML2CANVAS_URL = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
 
 // ── Modal ───────────────────────────────────────────────────────────────────
 
@@ -153,17 +153,11 @@ export function populateWrappedGraphic() {
 
 // ── PNG download ────────────────────────────────────────────────────────────
 
-/** Loads html2canvas from the CDN the first time it is needed. */
+/** Loads html2canvas the first time it is needed (usually already warm). */
 function loadHtml2Canvas() {
     if (typeof html2canvas !== "undefined") return Promise.resolve();
     showToast("Loading image generator...", "info");
-    return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = HTML2CANVAS_URL;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Failed to load image generator"));
-        document.head.appendChild(script);
-    });
+    return loadLibrary();
 }
 
 export async function downloadWrappedGraphic() {

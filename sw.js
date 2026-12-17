@@ -20,6 +20,10 @@ const ASSETS_TO_CACHE = [
     'public/how-to-export.html',
     'public/how-to-export-instagram.html',
     versioned('css/style.css'),
+    versioned('js/vendor/zip.min.js'),
+    versioned('js/vendor/html2canvas.min.js'),
+    versioned('js/shared/html2canvas.js'),
+    versioned('js/shared/offline.js'),
     versioned('js/export.js'),
     versioned('js/instagram.js'),
     versioned('js/instagram/anonymize-toggle.js'),
@@ -124,8 +128,6 @@ const ASSETS_TO_CACHE = [
 const CDN_CACHE = 'chatlume-cdn-v1';
 const PHOSPHOR = 'https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src';
 const CDN_ASSETS = [
-    'https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.25.0/+esm',
-    'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
     'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap',
     ...[['regular', 'Phosphor'], ['bold', 'Phosphor-Bold'], ['fill', 'Phosphor-Fill'], ['duotone', 'Phosphor-Duotone']]
         .flatMap(([weight, font]) => [`${PHOSPHOR}/${weight}/style.css`, `${PHOSPHOR}/${weight}/${font}.woff2`])

@@ -24,6 +24,7 @@ import { COMPAT_LIMIT_MESSAGE, exceedsCompatLimit, showCompatBannerIfNeeded } fr
 import { assignFileToInput, setupDropTarget, setupGlobalDropZone } from "./shared/drop-zone.js?v=1.10.1";
 import { overlayOf, popOverlayState } from "./shared/history.js?v=1.10.1";
 import { runSplashLoader } from "./shared/splash.js?v=1.10.1";
+import { warmOfflineLibraries } from "./shared/offline.js?v=1.10.1";
 import { createThemeController } from "./shared/theme.js?v=1.10.1";
 import { igState } from "./instagram/state.js?v=1.10.1";
 import { closeMediaModal, handleMessageListClick } from "./instagram/media.js?v=1.10.1";
@@ -68,6 +69,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindUI();
     syncAnonymizeControls();
     document.querySelectorAll("[data-app-version]").forEach((el) => { el.textContent = `v${IG_APP_VERSION}`; });
+    warmOfflineLibraries();
     runSplashLoader();
     showCompatBannerIfNeeded();
     if (isMobileLayout()) setSidebarState(true);

@@ -1,0 +1,111 @@
+// Phase 4 browser checks: localized (Hebrew) ZIP exports show their photos,
+// and the ZIP reader loads with every outside host unreachable.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { launch, sleep } from "./cdp.mjs";
+
+const BASE = "http://127.0.0.1:8765";
+const PORT = 9336;
+const OUT = new URL("./out/", import.meta.url).pathname;
+mkdirSync(OUT, { recursive: true });
+const results = [];
+const check = (name, ok, detail = "") => { results.push({ name, ok: Boolean(ok), detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail && !ok ? ` — ${detail}` : ""}`); };
+
+const { page, close } = await launch({ port: PORT, shots: join(OUT, "shots") });
+
+// Offline: every outside host the pages mention fails, as with no connection.
+await page.send("Network.enable");
+await page.send("Network.setBlockedURLs", { urls: ["*://cdn.jsdelivr.net/*", "*://cdnjs.cloudflare.com/*", "*://fonts.googleapis.com/*", "*://fonts.gstatic.com/*", "*://umami.parassharma.in/*"] });
+
+async function loadZip(name) {
+    await page.goto(`${BASE}/public/viewer.html`);
+    await page.loadFixture("file-input", "load-chat", name);
+    await page.waitFor(`/messages/.test(document.getElementById("header-meta").textContent)`);
+    await sleep(800);
+    // Bring every image into view so the lazy loader decodes it.
+    for (let i = 0; i < 4; i++) {
+        await page.eval(`document.querySelectorAll("#viewport img[data-media-id]").forEach((img) => img.scrollIntoView({ block: "center" }))`);
+        await sleep(400);
+    }
+}
+
+const imageState = () => page.eval(`(() => {
+    const imgs = [...document.querySelectorAll("#viewport img[data-media-id]")];
+    return {
+        images: imgs.length,
+        decoded: imgs.filter((img) => img.src.startsWith("blob:") && img.complete && img.naturalWidth > 0).length,
+        missing: document.querySelectorAll("#viewport .media-missing").length,
+        rawNames: /\\(\\u05d4\\u05e7\\u05d5\\u05d1\\u05e5 \\u05de\\u05e6\\u05d5\\u05e8\\u05e3\\)|<\\u05de\\u05e6\\u05d5\\u05e8\\u05e3:/.test(document.getElementById("viewport").textContent)
+    };
+})()`);
+
+try {
+    await loadZip("WhatsApp Chat with Hebrew Android.zip");
+    let s = await imageState();
+    check("HE Android: both photos render as images", s.images === 2, JSON.stringify(s));
+    check("HE Android: photos decode from the ZIP with no network", s.decoded === 2, JSON.stringify(s));
+    check("HE Android: no missing-attachment cards", s.missing === 0, JSON.stringify(s));
+    check("HE Android: the raw “(הקובץ מצורף)” text is gone", !s.rawNames);
+    check("HE Android: the caption on the next line stays", await page.eval(`document.getElementById("viewport").textContent.includes("\\u05ea\\u05e8\\u05d0\\u05d5 \\u05d0\\u05ea \\u05d4\\u05e0\\u05d5\\u05e3")`));
+    await page.screenshot("phase4-hebrew-android");
+
+    await loadZip("WhatsApp Chat - Hebrew iOS.zip");
+    s = await imageState();
+    check("HE iOS: both photos render as images", s.images === 2, JSON.stringify(s));
+    check("HE iOS: photos decode from the ZIP with no network", s.decoded === 2, JSON.stringify(s));
+    check("HE iOS: no missing-attachment cards", s.missing === 0, JSON.stringify(s));
+    check("HE iOS: the raw “<מצורף: …>” text is gone", !s.rawNames);
+    await page.screenshot("phase4-hebrew-ios");
+
+    const errors = page.logs.filter((l) => l.type === "exception" || /ZIP reader couldn't be loaded/.test(l.text));
+    check("no ZIP-loader errors or exceptions", errors.length === 0, JSON.stringify(errors.slice(0, 3)));
+
+    // ═══ Connection lost after the page opened ═══════════════════════════════
+    // Open the viewer online, then cut every connection — the site's own server
+    // included — and only then open a .zip and ask for the Wrapped image.
+    const fixtureName = "WhatsApp Chat with Hebrew Android.zip";
+    await page.goto(`${BASE}/public/viewer.html?fresh=1`);
+    await page.waitFor(`typeof html2canvas !== "undefined"`);
+    await sleep(500);
+    await page.eval(`(async () => {
+        const blob = await (await fetch("/__fixtures__/" + encodeURIComponent(${JSON.stringify(fixtureName)}))).blob();
+        window.__offlineFixture = new File([blob], ${JSON.stringify(fixtureName)}, { type: blob.type });
+        return true;
+    })()`);
+    await page.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    // Chrome's own Offline mode (the DevTools "Offline" switch). Blocking
+    // URL patterns instead would also block the page's blob: URLs, which a
+    // real offline browser serves from memory.
+    await page.send("Network.setBypassServiceWorker", { bypass: true });
+    check("offline: the site's own server is unreachable", await page.eval(`fetch("/public/viewer.html", { cache: "no-store" }).then(() => false, () => true)`));
+
+    await page.eval(`(() => {
+        const dt = new DataTransfer(); dt.items.add(window.__offlineFixture);
+        const input = document.getElementById("file-input");
+        input.files = dt.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        return true;
+    })()`);
+    await sleep(100);
+    await page.click("#load-chat");
+    await page.waitFor(`/messages/.test(document.getElementById("header-meta").textContent)`);
+    await sleep(800);
+    for (let i = 0; i < 4; i++) {
+        await page.eval(`document.querySelectorAll("#viewport img[data-media-id]").forEach((img) => img.scrollIntoView({ block: "center" }))`);
+        await sleep(400);
+    }
+    s = await imageState();
+    check("offline: the .zip opens and both photos decode", s.images === 2 && s.decoded === 2 && s.missing === 0, JSON.stringify(s));
+    check("offline: the Wrapped image generator is already in the page", await page.eval(`typeof html2canvas === "function"`));
+    await page.screenshot("phase4-offline-after-load");
+
+    await page.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+} catch (error) {
+    check("suite ran to completion", false, error.stack || String(error));
+} finally {
+    await close();
+}
+
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} passed`);
+process.exit(failed ? 1 : 0);
