@@ -7,8 +7,8 @@ import { igState } from "./state.js?v=1.10.1";
 import { showToast } from "./ui.js?v=1.10.1";
 import { summarizeInstagramThread } from "./wrapped-model.js?v=1.10.1";
 import { display, shownTitle } from "./anonymize.js?v=1.10.1";
+import { loadHtml2Canvas } from "../shared/html2canvas.js?v=1.10.1";
 
-const HTML2CANVAS_URL = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
 
 export function openInstagramWrapped() {
     if (!igState.messageOnlyCount) { showToast("Load a conversation first to generate Wrapped", "warn"); return; }
@@ -83,14 +83,4 @@ export async function downloadInstagramWrapped() {
         button.innerHTML = previous;
         button.disabled = false;
     }
-}
-
-function loadHtml2Canvas() {
-    return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = HTML2CANVAS_URL;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Image generator unavailable"));
-        document.head.appendChild(script);
-    });
 }

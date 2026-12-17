@@ -24,6 +24,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
     showSenderNames: true,
     showReadTicks: true,
     richText: true,
+    // Direction of message text: "ltr" (left-aligned, as before), "rtl"
+    // (right-aligned, for Hebrew/Arabic) or "auto" (each message by its text).
+    textDirection: "ltr",
     persistentStorage: false
 });
 
@@ -34,7 +37,8 @@ export const SETTING_OPTIONS = Object.freeze({
     dateSeparator: ["/", "-", "."],
     dateBrackets: ["none", "square", "round"],
     dateOrder: ["auto", "dmy", "mdy", "ymd"],
-    calendar: ["auto", "gregorian", "persian", "buddhist"]
+    calendar: ["auto", "gregorian", "persian", "buddhist"],
+    textDirection: ["ltr", "rtl", "auto"]
 });
 
 const BOOLEAN_SETTINGS = ["showSeconds", "showSenderNames", "showReadTicks", "richText", "persistentStorage"];

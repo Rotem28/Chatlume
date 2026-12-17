@@ -1691,6 +1691,15 @@ body.light-theme .sent .meta { color: rgba(17, 27, 33, 0.56); }
     color: rgba(180, 180, 180, 0.75);
 }
 
+/* Right-to-left message text (Settings › Text Direction): the free space at
+   the end of the last line is on the left, so the time goes there, as in
+   WhatsApp's own Hebrew and Arabic layouts. :dir() also covers "auto". */
+.bubble:has(> .msg-text.has-meta:dir(rtl)) .meta {
+    right: auto;
+    left: 8px;
+}
+.bubble:has(> .msg-text:dir(rtl)) > .sender { text-align: right; }
+
 .msg-text + .msg-media-stack {
     margin-top: 6px; 
 }

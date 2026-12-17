@@ -498,3 +498,40 @@ describe("unrecognised timestamp diagnostics", () => {
         assert.equal(looksLikeTimestampLine(""), false);
     });
 });
+
+describe("attachment tokens in localized exports", () => {
+    const names = (text, known) => extractAttachmentTokens(text, known).map((t) => t.fileName);
+
+    test("Hebrew Android: name (הקובץ מצורף)", () => {
+        assert.deepEqual(names("IMG-20240101-WA0001.jpg (הקובץ מצורף)"), ["IMG-20240101-WA0001.jpg"]);
+        assert.deepEqual(names("\u200fIMG-20240101-WA0001.jpg\u200f (הקובץ מצורף)"), ["IMG-20240101-WA0001.jpg"]);
+        assert.deepEqual(names("PTT-20240101-WA0002.opus (קובץ מצורף)"), ["PTT-20240101-WA0002.opus"]);
+    });
+
+    test("Hebrew iOS: <מצורף: name>", () => {
+        assert.deepEqual(names("<מצורף: 00000012-PHOTO-2024-05-14-10-22-31.jpg>"), ["00000012-PHOTO-2024-05-14-10-22-31.jpg"]);
+        assert.deepEqual(names("\u200e<מצורף: \u2068תמונה של הים.jpg\u2069>"), ["תמונה של הים.jpg"]);
+    });
+
+    test("other languages", () => {
+        assert.deepEqual(names("IMG-1.jpg (archivo adjunto)"), ["IMG-1.jpg"]);
+        assert.deepEqual(names("<adjunto: 00000001-PHOTO.jpg>"), ["00000001-PHOTO.jpg"]);
+        assert.deepEqual(names("IMG-2.jpg (Datei angehängt)"), ["IMG-2.jpg"]);
+    });
+
+    test("English still works", () => {
+        assert.deepEqual(names("<attached: 00000001-PHOTO.jpg>"), ["00000001-PHOTO.jpg"]);
+        assert.deepEqual(names("IMG-1.jpg (file attached)"), ["IMG-1.jpg"]);
+    });
+
+    test("unknown label: only when the file is in the ZIP", () => {
+        assert.deepEqual(names("IMG-3.jpg (fil bifogad)"), []);
+        assert.deepEqual(names("IMG-3.jpg (fil bifogad)", (n) => n === "IMG-3.jpg"), ["IMG-3.jpg"]);
+        assert.deepEqual(names("<bifogad: IMG-4.jpg>", (n) => n === "IMG-4.jpg"), ["IMG-4.jpg"]);
+    });
+
+    test("ordinary text is not an attachment", () => {
+        assert.deepEqual(names("see notes.pdf (page 2)"), []);
+        assert.deepEqual(names("שלחתי את report.pdf (הגרסה החדשה)"), []);
+    });
+});

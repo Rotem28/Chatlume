@@ -380,7 +380,8 @@ function ensureExportButton() {
                     mediaStore: state.mediaStore,
                     title: `${state.chatTitle ? shownTitle() : "WhatsApp Chat"}${filterSuffix}`,
                     messageCount: exportedCount,
-                    messages: exportedMessages
+                    messages: exportedMessages,
+                    textDirection: state.settings.textDirection
                 });
                 const skipped = result.failedCount ? ` (${result.failedCount} couldn't be read)` : "";
                 showToast(includeAttachments

@@ -73,3 +73,23 @@ describe("HTML export", () => {
         assert.doesNotMatch(html, /Bob|excluded message/);
     });
 });
+
+describe("HTML export text direction", () => {
+    const messages = [{ type: "msg", sender: "שרה", text: "מה שלומך?", time: "09:03" }];
+
+    test("defaults to left-to-right, as before", async () => {
+        const html = await captureExport({ messages });
+        assert.match(html, /<div class="ce-text" dir="ltr">/);
+    });
+
+    test("follows the Text Direction setting", async () => {
+        assert.match(await captureExport({ messages, textDirection: "rtl" }), /<div class="ce-text" dir="rtl">/);
+        assert.match(await captureExport({ messages, textDirection: "auto" }), /<div class="ce-text" dir="auto">/);
+    });
+
+    test("an unknown value falls back to left-to-right", async () => {
+        const html = await captureExport({ messages, textDirection: "\"><script>" });
+        assert.match(html, /<div class="ce-text" dir="ltr">/);
+        assert.doesNotMatch(html, /dir="\\"><script>/);
+    });
+});
