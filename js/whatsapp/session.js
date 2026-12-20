@@ -8,30 +8,30 @@
  * the empty viewer.
  * ============================================================================
  */
-import { exportChatAsHTML } from "../export.js?v=1.10.1";
-import { showSponsorPrompt } from "../support.js?v=1.10.1";
-import { $, nextFrame, wait } from "../shared/dom.js?v=1.10.1";
-import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.1";
-import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.1";
-import { initialsFor } from "../shared/text.js?v=1.10.1";
-import { loadZip } from "../shared/zip.js?v=1.10.1";
-import { baseName } from "../shared/media-types.js?v=1.10.1";
-import { clearSelectedFile } from "./file-picker.js?v=1.10.1";
-import { ISSUES_URL, state } from "./state.js?v=1.10.1";
-import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.1";
-import { buildMediaStore, cleanupMediaStore, closeMediaModal, lazyMedia } from "./media.js?v=1.10.1";
-import { gallery } from "./gallery.js?v=1.10.1";
-import { isMeSender, parseChatData, parseChatDataFromEntry } from "./parser.js?v=1.10.1";
-import { getChatSenders, populateSenderFilter, resetSenderFilterUI } from "./filter.js?v=1.10.1";
+import { exportChatAsHTML } from "../export.js?v=1.10.2";
+import { showSponsorPrompt } from "../support.js?v=1.10.2";
+import { $, nextFrame, wait } from "../shared/dom.js?v=1.10.2";
+import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.2";
+import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.2";
+import { initialsFor } from "../shared/text.js?v=1.10.2";
+import { loadZip } from "../shared/zip.js?v=1.10.2";
+import { baseName } from "../shared/media-types.js?v=1.10.2";
+import { clearSelectedFile } from "./file-picker.js?v=1.10.2";
+import { ISSUES_URL, state } from "./state.js?v=1.10.2";
+import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.2";
+import { buildMediaStore, cleanupMediaStore, closeMediaModal, lazyMedia } from "./media.js?v=1.10.2";
+import { gallery } from "./gallery.js?v=1.10.2";
+import { isMeSender, parseChatData, parseChatDataFromEntry } from "./parser.js?v=1.10.2";
+import { getChatSenders, populateSenderFilter, resetSenderFilterUI } from "./filter.js?v=1.10.2";
 import {
     isPersistentStorageEnabled,
     markStoredImportOpened,
     persistCurrentImport,
     renderStoredImports
-} from "./persistence.js?v=1.10.1";
-import { collectExportMessages, renderChatList, scrollToBottom } from "./render.js?v=1.10.1";
-import { setSearchEmptyState, toggleSearch, updateSearchCounter } from "./search.js?v=1.10.1";
-import { generateStats } from "./stats.js?v=1.10.1";
+} from "./persistence.js?v=1.10.2";
+import { collectExportMessages, renderChatList, scrollToBottom } from "./render.js?v=1.10.2";
+import { setSearchEmptyState, toggleSearch, updateSearchCounter } from "./search.js?v=1.10.2";
+import { generateStats } from "./stats.js?v=1.10.2";
 import {
     closeMenu,
     isMobileLayout,
@@ -43,7 +43,7 @@ import {
     showEmptyState,
     showToast,
     updateLoadingCopy
-} from "./ui.js?v=1.10.1";
+} from "./ui.js?v=1.10.2";
 
 const HOW_TO_EXPORT_CTA = `<a class="empty-cta" href="how-to-export.html"><i class="ph ph-question"></i> How to export WhatsApp chats</a>`;
 

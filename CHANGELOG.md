@@ -2,6 +2,21 @@
 
 All notable changes to ChatLume. Versions match the `?v=` release token (see `scripts/bump-version.mjs`).
 
+## 1.10.2
+
+Photos from localized (Hebrew) WhatsApp exports, offline use after the page has opened, and a text-direction setting. Released under a new `?v=` token so browsers that cached 1.10.1 fetch these files (the service worker serves each `?v=` file cache-first).
+
+### Added
+- **Text Direction** (Settings › Chat Display): Left (LTR, the default, as before), Right (RTL, for Hebrew and Arabic) or Auto per message. Applied with the `dir` attribute, so punctuation lands on the correct side. In right-to-left bubbles the time sits bottom-left and the sender name aligns right, as in WhatsApp's own RTL layout. The .html and .zip exports follow the setting.
+
+### Fixed
+- **Photos in Hebrew and other non-English WhatsApp exports.** Only the English and German attachment markers were recognised, so a photo in a Hebrew export (`IMG-….jpg (הקובץ מצורף)` on Android, `<מצורף: …>` on iOS) showed as its file name instead of the image. The parser now knows the markers of Hebrew, Spanish, Portuguese, French, Italian, Dutch, Russian, Turkish and Arabic exports, with the direction marks WhatsApp puts around names. A marker in any other language counts only when the named file is in the ZIP, so ordinary text such as "report.pdf (page 2)" is never taken for an attachment.
+- **Working offline once the page has opened.** The ZIP reader (zip.js 2.25.0) and the Wrapped image generator (html2canvas 1.4.1) were fetched from CDNs at the moment a .zip was opened or Wrapped was downloaded, so losing the connection after opening the viewer broke both. They now ship in `js/vendor/` and load in the background when a viewer starts.
+
+### Tests
+- Localized attachment markers (`tests/whatsapp-parser.test.mjs`), the Text Direction setting (`tests/settings.test.mjs`) and its export (`tests/export.test.mjs`).
+- e2e phase 4: Hebrew Android and iOS ZIPs with CDNs blocked, opening a ZIP after going fully offline, and each text direction including after a reload.
+
 ## 1.10.1
 
 Instagram reactions, and a release-token bump: 1.10.0 had been deployed twice, and the service worker serves each `?v=` file cache-first, so a browser that cached the first 1.10.0 kept those modules. 1.10.1 makes every browser fetch this release's files.

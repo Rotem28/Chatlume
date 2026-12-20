@@ -9,8 +9,8 @@
  * controller takes its icon selector.
  * ============================================================================
  */
-import { q } from "./dom.js?v=1.10.1";
-import { readStored, writeStored } from "./safe-storage.js?v=1.10.1";
+import { q } from "./dom.js?v=1.10.2";
+import { readStored, writeStored } from "./safe-storage.js?v=1.10.2";
 
 export const THEME_STORAGE_KEY = "chatlume-theme";
 

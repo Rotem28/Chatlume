@@ -6,11 +6,11 @@
  * captions — the same surface the WhatsApp viewer searches.
  * ============================================================================
  */
-import { $, isTypingTarget } from "../shared/dom.js?v=1.10.1";
-import { IG_MAX_RENDERED, IG_SEARCH_DEBOUNCE_MS, igState } from "./state.js?v=1.10.1";
-import { renderChatList } from "./render.js?v=1.10.1";
-import { findMessageSearchResults, nextSearchIndex } from "./search-model.js?v=1.10.1";
-import { display } from "./anonymize.js?v=1.10.1";
+import { $, isTypingTarget } from "../shared/dom.js?v=1.10.2";
+import { IG_MAX_RENDERED, IG_SEARCH_DEBOUNCE_MS, igState } from "./state.js?v=1.10.2";
+import { renderChatList } from "./render.js?v=1.10.2";
+import { findMessageSearchResults, nextSearchIndex } from "./search-model.js?v=1.10.2";
+import { display } from "./anonymize.js?v=1.10.2";
 
 export const isSearchOpen = () => Boolean($("ig-search-toolbar")?.classList.contains("active"));
 

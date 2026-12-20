@@ -7,13 +7,13 @@
  * messages.
  * ============================================================================
  */
-import { $, escapeHtml } from "../shared/dom.js?v=1.10.1";
-import { createConfirmSheet } from "../shared/confirm-sheet.js?v=1.10.1";
-import { pushOverlayState, popOverlayState } from "../shared/history.js?v=1.10.1";
-import { animateStatsIn, renderStatsPanel } from "../shared/stats-panel.js?v=1.10.1";
-import { createToast } from "../shared/toast.js?v=1.10.1";
-import { igState } from "./state.js?v=1.10.1";
-import { display } from "./anonymize.js?v=1.10.1";
+import { $, escapeHtml } from "../shared/dom.js?v=1.10.2";
+import { createConfirmSheet } from "../shared/confirm-sheet.js?v=1.10.2";
+import { pushOverlayState, popOverlayState } from "../shared/history.js?v=1.10.2";
+import { animateStatsIn, renderStatsPanel } from "../shared/stats-panel.js?v=1.10.2";
+import { createToast } from "../shared/toast.js?v=1.10.2";
+import { igState } from "./state.js?v=1.10.2";
+import { display } from "./anonymize.js?v=1.10.2";
 
 export const showToast = createToast("ig-toast");
 
