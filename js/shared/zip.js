@@ -9,7 +9,7 @@
  * ============================================================================
  */
 export const ZIP_JS_PATH = "js/vendor/zip.min.js";
-export const ZIP_JS_URL = new URL("../vendor/zip.min.js?v=1.10.3", import.meta.url).href;
+export const ZIP_JS_URL = new URL("../vendor/zip.min.js?v=1.10.4", import.meta.url).href;
 
 let zipPromise = null;
 

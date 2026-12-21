@@ -8,17 +8,17 @@
  * without reloading the conversation.
  * ============================================================================
  */
-import { $ } from "../shared/dom.js?v=1.10.3";
-import { getScrollAnchor, restoreScrollAnchor } from "../shared/virtual-list.js?v=1.10.3";
-import { igState } from "./state.js?v=1.10.3";
-import { display } from "./anonymize.js?v=1.10.3";
-import { renderInstagramStoredImports } from "./persistence.js?v=1.10.3";
-import { renderChatList } from "./render.js?v=1.10.3";
-import { isSearchOpen, runSearch } from "./search.js?v=1.10.3";
-import { populateInstagramSenderFilter, refreshThreadChrome, loadThread } from "./session.js?v=1.10.3";
-import { showThreadSelector } from "./threads.js?v=1.10.3";
-import { closeMenu, generateStats, showToast } from "./ui.js?v=1.10.3";
-import { renderInstagramWrapped } from "./wrapped.js?v=1.10.3";
+import { $ } from "../shared/dom.js?v=1.10.4";
+import { getScrollAnchor, restoreScrollAnchor } from "../shared/virtual-list.js?v=1.10.4";
+import { igState } from "./state.js?v=1.10.4";
+import { display } from "./anonymize.js?v=1.10.4";
+import { renderInstagramStoredImports } from "./persistence.js?v=1.10.4";
+import { renderChatList } from "./render.js?v=1.10.4";
+import { isSearchOpen, runSearch } from "./search.js?v=1.10.4";
+import { populateInstagramSenderFilter, refreshThreadChrome, loadThread } from "./session.js?v=1.10.4";
+import { showThreadSelector } from "./threads.js?v=1.10.4";
+import { closeMenu, generateStats, showToast } from "./ui.js?v=1.10.4";
+import { renderInstagramWrapped } from "./wrapped.js?v=1.10.4";
 
 const listeners = new Set();
 

@@ -133,6 +133,11 @@ try {
         await sleep(1500);
         return page.eval(`(async () => {
             const imgs = [...document.querySelectorAll("img.ce-media-preview")];
+            // Photos load lazily, as they come on screen: scroll to each.
+            for (const img of imgs) {
+                img.scrollIntoView({ block: "center" });
+                await new Promise((r) => (img.complete ? r() : (img.addEventListener("load", r, { once: true }), img.addEventListener("error", r, { once: true }), setTimeout(r, 3000))));
+            }
             const players = [...document.querySelectorAll("video.ce-media-preview, audio.ce-media-audio")];
             await Promise.all(players.map((p) => p.readyState >= 1 ? 0 : new Promise((r) => { p.addEventListener("loadedmetadata", r, { once: true }); p.addEventListener("error", r, { once: true }); p.querySelector("source")?.addEventListener("error", r, { once: true }); setTimeout(r, 4000); p.load(); })));
             return {

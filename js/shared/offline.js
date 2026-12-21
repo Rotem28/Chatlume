@@ -10,8 +10,8 @@
  * call retries and reports them.
  * ============================================================================
  */
-import { loadZip } from "./zip.js?v=1.10.3";
-import { loadHtml2Canvas } from "./html2canvas.js?v=1.10.3";
+import { loadZip } from "./zip.js?v=1.10.4";
+import { loadHtml2Canvas } from "./html2canvas.js?v=1.10.4";
 
 export function warmOfflineLibraries() {
     const run = () => {

@@ -37,6 +37,7 @@ export const VERSIONED_FILES = [
     "public/instagram-viewer.html",
     "public/viewer.html",
     "js/export.js",
+    "js/export-runtime.js",
     "js/instagram.js",
     "js/instagram/date-jump-model.js",
     "js/instagram/date-jump.js",

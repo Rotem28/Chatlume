@@ -1,13 +1,13 @@
 /** Opt-in local ZIP storage, isolated from WhatsApp records and preferences. */
-import * as storage from "../storage.js?v=1.10.3";
-import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.3";
-import { readStored, removeStored, writeStored } from "../shared/safe-storage.js?v=1.10.3";
-import { igState } from "./state.js?v=1.10.3";
-import { writeInstagramSettings } from "./settings.js?v=1.10.3";
-import { popOverlayState } from "../shared/history.js?v=1.10.3";
-import { importsOfKind } from "../shared/import-records.js?v=1.10.3";
-import { askConfirm, closeAllDrawers, showToast } from "./ui.js?v=1.10.3";
-import { display, shownTitle } from "./anonymize.js?v=1.10.3";
+import * as storage from "../storage.js?v=1.10.4";
+import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.4";
+import { readStored, removeStored, writeStored } from "../shared/safe-storage.js?v=1.10.4";
+import { igState } from "./state.js?v=1.10.4";
+import { writeInstagramSettings } from "./settings.js?v=1.10.4";
+import { popOverlayState } from "../shared/history.js?v=1.10.4";
+import { importsOfKind } from "../shared/import-records.js?v=1.10.4";
+import { askConfirm, closeAllDrawers, showToast } from "./ui.js?v=1.10.4";
+import { display, shownTitle } from "./anonymize.js?v=1.10.4";
 
 /**
  * Saved exports are named after people, so Anonymize mode shows the open one

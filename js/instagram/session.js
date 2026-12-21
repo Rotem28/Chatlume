@@ -7,28 +7,28 @@
  * second pick mid-way can't interleave with the first.
  * ============================================================================
  */
-import { exportChatAsHTML } from "../export.js?v=1.10.3";
-import { resetDropTarget } from "./file-picker.js?v=1.10.3";
-import { showSponsorPrompt } from "../support.js?v=1.10.3";
-import { $, q, replayClass, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.3";
-import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.3";
-import { clearMediaStore } from "../shared/media-urls.js?v=1.10.3";
-import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.3";
-import { loadZip } from "../shared/zip.js?v=1.10.3";
-import { fixMojibake } from "./mojibake.js?v=1.10.3";
-import { tailRange } from "../shared/virtual-list.js?v=1.10.3";
-import { IG_MAX_RENDERED, igState } from "./state.js?v=1.10.3";
-import { cleanupZip, lazyMedia } from "./media.js?v=1.10.3";
-import { gallery } from "./gallery.js?v=1.10.3";
-import { closeReactionPopover } from "./reactions.js?v=1.10.3";
-import { buildMediaStore, findThreads, folderLabel, initialsFor, parseMessageFile, parseMessages, sortMessageFiles, sortMessagesChronologically } from "./parser.js?v=1.10.3";
-import { collectExportMessages, renderChatList, scrollToBottom, syncScrollLatest } from "./render.js?v=1.10.3";
-import { isSearchOpen, toggleSearch } from "./search.js?v=1.10.3";
-import { showThreadSelector, syncBackButtons } from "./threads.js?v=1.10.3";
-import { persistInstagramImport, markInstagramImportOpened } from "./persistence.js?v=1.10.3";
-import { countBySender, filterMessagesBySender, getInstagramSenderSummary, getInstagramSenders } from "./filter.js?v=1.10.3";
-import { initialThreadSelection } from "./threads-model.js?v=1.10.3";
-import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.3";
+import { exportChatAsHTML } from "../export.js?v=1.10.4";
+import { resetDropTarget } from "./file-picker.js?v=1.10.4";
+import { showSponsorPrompt } from "../support.js?v=1.10.4";
+import { $, q, replayClass, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.4";
+import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.4";
+import { clearMediaStore } from "../shared/media-urls.js?v=1.10.4";
+import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.4";
+import { loadZip } from "../shared/zip.js?v=1.10.4";
+import { fixMojibake } from "./mojibake.js?v=1.10.4";
+import { tailRange } from "../shared/virtual-list.js?v=1.10.4";
+import { IG_MAX_RENDERED, igState } from "./state.js?v=1.10.4";
+import { cleanupZip, lazyMedia } from "./media.js?v=1.10.4";
+import { gallery } from "./gallery.js?v=1.10.4";
+import { closeReactionPopover } from "./reactions.js?v=1.10.4";
+import { buildMediaStore, findThreads, folderLabel, initialsFor, parseMessageFile, parseMessages, sortMessageFiles, sortMessagesChronologically } from "./parser.js?v=1.10.4";
+import { collectExportMessages, renderChatList, scrollToBottom, syncScrollLatest } from "./render.js?v=1.10.4";
+import { isSearchOpen, toggleSearch } from "./search.js?v=1.10.4";
+import { showThreadSelector, syncBackButtons } from "./threads.js?v=1.10.4";
+import { persistInstagramImport, markInstagramImportOpened } from "./persistence.js?v=1.10.4";
+import { countBySender, filterMessagesBySender, getInstagramSenderSummary, getInstagramSenders } from "./filter.js?v=1.10.4";
+import { initialThreadSelection } from "./threads-model.js?v=1.10.4";
+import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.4";
 import {
     closeMenu,
     generateStats,
@@ -40,7 +40,7 @@ import {
     showErrorState,
     showToast,
     yieldToPaint
-} from "./ui.js?v=1.10.3";
+} from "./ui.js?v=1.10.4";
 
 /** "Load DMs" button: validates the picked file, then scans the ZIP. */
 export async function initViewer({ file: fileOverride = null, record = null } = {}) {

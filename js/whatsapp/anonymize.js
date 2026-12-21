@@ -8,9 +8,9 @@
  * module — render, search, filter, export — can use it without a cycle.
  * ============================================================================
  */
-import { $ } from "../shared/dom.js?v=1.10.3";
-import { createAnonymizeView } from "../shared/anonymize.js?v=1.10.3";
-import { state } from "./state.js?v=1.10.3";
+import { $ } from "../shared/dom.js?v=1.10.4";
+import { createAnonymizeView } from "../shared/anonymize.js?v=1.10.4";
+import { state } from "./state.js?v=1.10.4";
 
 export const display = createAnonymizeView(() => ({
     messages: state.messages,

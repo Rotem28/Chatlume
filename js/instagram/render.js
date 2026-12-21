@@ -8,25 +8,25 @@
  * message list the HTML export consumes.
  * ============================================================================
  */
-import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.3";
-import { colorForName } from "../shared/colors.js?v=1.10.3";
-import { releaseOffscreenMediaUrls } from "../shared/media-urls.js?v=1.10.3";
-import { describeReactionGroup, groupReactions } from "../shared/reactions.js?v=1.10.3";
-import { closeReactionPopover } from "./reactions.js?v=1.10.3";
-import { buildMaskedRichText, buildRichText, highlightOutsideTags, maskTextForSharing, maskUrlLabel, safeHttpUrl } from "../shared/text.js?v=1.10.3";
+import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.4";
+import { colorForName } from "../shared/colors.js?v=1.10.4";
+import { releaseOffscreenMediaUrls } from "../shared/media-urls.js?v=1.10.4";
+import { describeReactionGroup, groupReactions } from "../shared/reactions.js?v=1.10.4";
+import { closeReactionPopover } from "./reactions.js?v=1.10.4";
+import { buildMaskedRichText, buildRichText, highlightOutsideTags, maskTextForSharing, maskUrlLabel, safeHttpUrl } from "../shared/text.js?v=1.10.4";
 import {
     clampRenderRange,
     createBottomPin,
     paginateOnScroll,
     syncScrollLatestButton,
     tailRange
-} from "../shared/virtual-list.js?v=1.10.3";
-import { IG_BATCH_SIZE, IG_MAX_RENDERED, igState } from "./state.js?v=1.10.3";
-import { lazyMedia } from "./media.js?v=1.10.3";
-import { closeMenu } from "./ui.js?v=1.10.3";
-import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.3";
-import { display } from "./anonymize.js?v=1.10.3";
-import { shareKindOf } from "./parser.js?v=1.10.3";
+} from "../shared/virtual-list.js?v=1.10.4";
+import { IG_BATCH_SIZE, IG_MAX_RENDERED, igState } from "./state.js?v=1.10.4";
+import { lazyMedia } from "./media.js?v=1.10.4";
+import { closeMenu } from "./ui.js?v=1.10.4";
+import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.4";
+import { display } from "./anonymize.js?v=1.10.4";
+import { shareKindOf } from "./parser.js?v=1.10.4";
 
 export const getColor = (name) => colorForName(name, igState.colorMap);
 

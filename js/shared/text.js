@@ -8,7 +8,7 @@
  * tests/shared.test.mjs. Callers must escape first (see dom.js).
  * ============================================================================
  */
-import { escapeHtml, escapeRegExp } from "./dom.js?v=1.10.3";
+import { escapeHtml, escapeRegExp } from "./dom.js?v=1.10.4";
 
 export const URL_PATTERN = /(https?:\/\/[^\s<]+)/gi;
 

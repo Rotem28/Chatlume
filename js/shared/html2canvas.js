@@ -8,7 +8,7 @@
  * ============================================================================
  */
 export const HTML2CANVAS_PATH = "js/vendor/html2canvas.min.js";
-export const HTML2CANVAS_URL = new URL("../vendor/html2canvas.min.js?v=1.10.3", import.meta.url).href;
+export const HTML2CANVAS_URL = new URL("../vendor/html2canvas.min.js?v=1.10.4", import.meta.url).href;
 
 let html2canvasPromise = null;
 

@@ -9,7 +9,7 @@
 ![Stars](https://img.shields.io/github/stars/ParasSharma2306/chatlume?style=flat-square)
 ![Forks](https://img.shields.io/github/forks/ParasSharma2306/chatlume?style=flat-square)
 ![License](https://img.shields.io/github/license/ParasSharma2306/chatlume?style=flat-square)
-![Version](https://img.shields.io/badge/version-v1.10.3-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.10.4-blue?style=flat-square)
 
 ---
 
@@ -71,7 +71,7 @@ It turned out better than I expected, so I cleaned it up and put it online. It n
 | Media, links and docs | Chat menu → *Media, links and docs* (WhatsApp) or *Media and docs* (Instagram). Photos and videos open in a swipeable lightbox, links open in a new tab, documents open in the viewer and voice notes play inline. Long-press or right-click any item to jump to its message. Built from the already-parsed chat; paged and lazy-loaded for very long chats |
 | Instagram reactions | Pills under each bubble, grouped by emoji (❤ and ❤️ count as one) with counts; tap or press Enter on one to see who reacted. Included in both HTML exports, and masked in Anonymize mode. WhatsApp exports don't contain reactions, so none are shown there |
 | Anonymize mode | One switch in the chat menu replaces every participant with "Person A", "Person B", … and masks phone numbers, emails and @handles — in the view, search, analytics, Wrapped and HTML exports. Reversible instantly; lasts for the browser session |
-| HTML export | Save a standalone `.html` without attachments, a `.zip` with `index.html` and referenced attachments for offline viewing, or one `.html` with every attachment embedded in it, which opens on its own on a phone (Android browsers can't reach the folder beside a downloaded file) |
+| HTML export | Save a standalone `.html` without attachments, a `.zip` with `index.html` and referenced attachments for offline viewing, or one `.html` with every attachment embedded in it, which opens on its own on a phone (Android browsers can't reach the folder beside a downloaded file). Every exported file works offline with search, a floating date and jump to date, full-screen photos (pinch / double-tap zoom, swipe), a media, links and docs gallery, and WhatsApp-style voice notes with 1× / 1.5× / 2× |
 | Persistent Storage | Optional and **off by default** in both viewers: keep imported exports on your device so you don't have to pick the file again after closing ChatLume. Copies the original export into the browser's private storage, chunked and off the main thread, with progress, cancel and quota checks. Each viewer manages only its own saved imports. |
 | Drag & drop | Drop a file anywhere on the page, or use the file picker |
 | Installable PWA | Add to your home screen or dock; opens on the ChatLume homepage and works fully offline thanks to a service-worker cache |

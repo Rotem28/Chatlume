@@ -199,3 +199,36 @@ describe("single-file export (attachments embedded)", () => {
         assert.match(html, /bad\.jpg/, "the missing one still shows its name");
     });
 });
+
+describe("interactive features in the export", () => {
+    const messages = [
+        { type: "date", label: "15/01/2024" },
+        { type: "msg", sender: "Eve", time: "09:00", text: "</script><script>alert(1)</script> and </SCRIPT >" },
+        { type: "msg", sender: "Bob", time: "09:01", text: "", media: [{ id: "d", kind: "document", name: "a.pdf" }, { id: "x", kind: "missing", name: "IMG-1.jpg" }] }
+    ];
+
+    test("every export carries the features in exactly one inline <script>", async () => {
+        const html = await captureExport({ messages });
+        assert.equal((html.match(/<script\b/gi) || []).length, 1);
+        assert.match(html, /<script>\(function chatlumeExportRuntime\(\)/);
+        assert.match(html, /\}\)\(\);<\/script>\s*<\/body>/);
+    });
+
+    test("message text cannot open or close a script", async () => {
+        const html = await captureExport({ messages });
+        assert.equal((html.match(/<\/script/gi) || []).length, 1, "only the runtime's own closing tag");
+        assert.match(html, /&lt;\/script&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    });
+
+    test("the script loads nothing from anywhere", async () => {
+        const html = await captureExport({ messages });
+        const script = html.slice(html.lastIndexOf("<script>"));
+        assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|import\(|new Worker|sendBeacon|https?:\/\//);
+    });
+
+    test("each attachment card says what kind it is, for the gallery", async () => {
+        const html = await captureExport({ messages });
+        assert.match(html, /<div class="ce-media" data-kind="document">/);
+        assert.match(html, /<div class="ce-media" data-kind="missing">/);
+    });
+});
