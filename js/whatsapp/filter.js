@@ -9,10 +9,10 @@
  * with in-chat search and date filters.
  * ============================================================================
  */
-import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.4";
-import { tailRange } from "../shared/virtual-list.js?v=1.10.4";
-import { MAX_RENDERED_ITEMS, state } from "./state.js?v=1.10.4";
-import { display } from "./anonymize.js?v=1.10.4";
+import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.5";
+import { tailRange } from "../shared/virtual-list.js?v=1.10.5";
+import { MAX_RENDERED_ITEMS, state } from "./state.js?v=1.10.5";
+import { display } from "./anonymize.js?v=1.10.5";
 
 /**
  * Returns true if the sender represents the current user ("You" or myName).

@@ -7,7 +7,7 @@
  * the empty-state copy ("chat" vs "conversation") differ.
  * ============================================================================
  */
-import { $, escapeHtml, prefersReducedMotion } from "./dom.js?v=1.10.4";
+import { $, escapeHtml, prefersReducedMotion } from "./dom.js?v=1.10.5";
 
 /**
  * @param {Object} options

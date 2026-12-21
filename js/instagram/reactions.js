@@ -13,11 +13,11 @@
  * Names go through Anonymize like everywhere else.
  * ============================================================================
  */
-import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.4";
-import { describeReactionGroup, groupReactions } from "../shared/reactions.js?v=1.10.4";
-import { initialsFor } from "../shared/text.js?v=1.10.4";
-import { igState } from "./state.js?v=1.10.4";
-import { display } from "./anonymize.js?v=1.10.4";
+import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.5";
+import { describeReactionGroup, groupReactions } from "../shared/reactions.js?v=1.10.5";
+import { initialsFor } from "../shared/text.js?v=1.10.5";
+import { igState } from "./state.js?v=1.10.5";
+import { display } from "./anonymize.js?v=1.10.5";
 
 let popover = null;
 let anchor = null;

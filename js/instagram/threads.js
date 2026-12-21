@@ -7,12 +7,12 @@
  * the user taps.
  * ============================================================================
  */
-import { $, escapeHtml } from "../shared/dom.js?v=1.10.4";
-import { folderBoxLabel, folderLabel } from "./parser.js?v=1.10.4";
-import { igState } from "./state.js?v=1.10.4";
-import { isMobileLayout, setSidebarState } from "./ui.js?v=1.10.4";
-import { filterThreadOptions, makeThreadOptions } from "./threads-model.js?v=1.10.4";
-import { display } from "./anonymize.js?v=1.10.4";
+import { $, escapeHtml } from "../shared/dom.js?v=1.10.5";
+import { folderBoxLabel, folderLabel } from "./parser.js?v=1.10.5";
+import { igState } from "./state.js?v=1.10.5";
+import { isMobileLayout, setSidebarState } from "./ui.js?v=1.10.5";
+import { filterThreadOptions, makeThreadOptions } from "./threads-model.js?v=1.10.5";
+import { display } from "./anonymize.js?v=1.10.5";
 
 /**
  * @param {Array}    threads   From parser.findThreads().

@@ -6,17 +6,17 @@
  * read out of the export ZIP. The store itself is built in parser.js.
  * ============================================================================
  */
-import { createLazyMediaLoader } from "../shared/lazy-media.js?v=1.10.4";
-import { createMediaModal } from "../shared/media-modal.js?v=1.10.4";
+import { createLazyMediaLoader } from "../shared/lazy-media.js?v=1.10.5";
+import { createMediaModal } from "../shared/media-modal.js?v=1.10.5";
 import {
     clearMediaStore,
     downloadMediaItem,
     ensureMediaUrl as ensureUrl,
     releaseMediaUrlIfUnused
-} from "../shared/media-urls.js?v=1.10.4";
-import { igState } from "./state.js?v=1.10.4";
-import { showToast } from "./ui.js?v=1.10.4";
-import { display } from "./anonymize.js?v=1.10.4";
+} from "../shared/media-urls.js?v=1.10.5";
+import { igState } from "./state.js?v=1.10.5";
+import { showToast } from "./ui.js?v=1.10.5";
+import { display } from "./anonymize.js?v=1.10.5";
 
 /** An attachment's name as shown (and downloaded) — masked in Anonymize mode. */
 const shownMediaName = (media) => display.fileName(media.name);

@@ -1,13 +1,13 @@
 /** Presents Instagram conversation statistics and exports a local image. */
-import { $, escapeHtml } from "../shared/dom.js?v=1.10.4";
-import { pushOverlayState, popOverlayState } from "../shared/history.js?v=1.10.4";
-import { formatDateLabel } from "./format.js?v=1.10.4";
-import { getColor } from "./render.js?v=1.10.4";
-import { igState } from "./state.js?v=1.10.4";
-import { showToast } from "./ui.js?v=1.10.4";
-import { summarizeInstagramThread } from "./wrapped-model.js?v=1.10.4";
-import { display, shownTitle } from "./anonymize.js?v=1.10.4";
-import { loadHtml2Canvas } from "../shared/html2canvas.js?v=1.10.4";
+import { $, escapeHtml } from "../shared/dom.js?v=1.10.5";
+import { pushOverlayState, popOverlayState } from "../shared/history.js?v=1.10.5";
+import { formatDateLabel } from "./format.js?v=1.10.5";
+import { getColor } from "./render.js?v=1.10.5";
+import { igState } from "./state.js?v=1.10.5";
+import { showToast } from "./ui.js?v=1.10.5";
+import { summarizeInstagramThread } from "./wrapped-model.js?v=1.10.5";
+import { display, shownTitle } from "./anonymize.js?v=1.10.5";
+import { loadHtml2Canvas } from "../shared/html2canvas.js?v=1.10.5";
 
 
 export function openInstagramWrapped() {

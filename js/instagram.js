@@ -19,29 +19,29 @@
  * All processing is client-side; nothing is uploaded.
  * ============================================================================
  */
-import { $ } from "./shared/dom.js?v=1.10.4";
-import { COMPAT_LIMIT_MESSAGE, exceedsCompatLimit, showCompatBannerIfNeeded } from "./shared/compat.js?v=1.10.4";
-import { assignFileToInput, setupDropTarget, setupGlobalDropZone } from "./shared/drop-zone.js?v=1.10.4";
-import { overlayOf, popOverlayState } from "./shared/history.js?v=1.10.4";
-import { runSplashLoader } from "./shared/splash.js?v=1.10.4";
-import { warmOfflineLibraries } from "./shared/offline.js?v=1.10.4";
-import { createThemeController } from "./shared/theme.js?v=1.10.4";
-import { igState } from "./instagram/state.js?v=1.10.4";
-import { closeMediaModal, handleMessageListClick } from "./instagram/media.js?v=1.10.4";
-import { handleViewportScroll, jumpToBottom, renderChatList } from "./instagram/render.js?v=1.10.4";
-import { handleSearchInput, handleSearchKeydown, handleSearchShortcut, isSearchOpen, navSearch, runSearch, toggleSearch } from "./instagram/search.js?v=1.10.4";
-import { reflectSelectedFile } from "./instagram/file-picker.js?v=1.10.4";
-import { applyDateJump, closeDateSheet, openDateSheet } from "./instagram/date-jump.js?v=1.10.4";
-import { closeInstagramWrapped, downloadInstagramWrapped, openInstagramWrapped } from "./instagram/wrapped.js?v=1.10.4";
-import { cancelInstagramCopy, deleteAllInstagramImports, handleInstagramStorageClick, handleInstagramStorageSetting, initInstagramPersistence } from "./instagram/persistence.js?v=1.10.4";
-import { DEFAULT_IG_SETTINGS } from "./instagram/format.js?v=1.10.4";
-import { readInstagramSettings, writeInstagramSettings } from "./instagram/settings.js?v=1.10.4";
-import { applySenderSelection, closeActiveThread, initViewer, loadThread, setThreadOwner } from "./instagram/session.js?v=1.10.4";
-import { showOpenThread, showThreadSelector, syncBackButtons } from "./instagram/threads.js?v=1.10.4";
-import { syncAnonymizeControls } from "./instagram/anonymize.js?v=1.10.4";
-import { onAnonymizeChange, toggleAnonymize } from "./instagram/anonymize-toggle.js?v=1.10.4";
-import { gallery } from "./instagram/gallery.js?v=1.10.4";
-import { closeReactionPopover, handleReactionClick, isReactionPopoverOpen } from "./instagram/reactions.js?v=1.10.4";
+import { $ } from "./shared/dom.js?v=1.10.5";
+import { COMPAT_LIMIT_MESSAGE, exceedsCompatLimit, showCompatBannerIfNeeded } from "./shared/compat.js?v=1.10.5";
+import { assignFileToInput, setupDropTarget, setupGlobalDropZone } from "./shared/drop-zone.js?v=1.10.5";
+import { overlayOf, popOverlayState } from "./shared/history.js?v=1.10.5";
+import { runSplashLoader } from "./shared/splash.js?v=1.10.5";
+import { warmOfflineLibraries } from "./shared/offline.js?v=1.10.5";
+import { createThemeController } from "./shared/theme.js?v=1.10.5";
+import { igState } from "./instagram/state.js?v=1.10.5";
+import { closeMediaModal, handleMessageListClick } from "./instagram/media.js?v=1.10.5";
+import { handleViewportScroll, jumpToBottom, renderChatList } from "./instagram/render.js?v=1.10.5";
+import { handleSearchInput, handleSearchKeydown, handleSearchShortcut, isSearchOpen, navSearch, runSearch, toggleSearch } from "./instagram/search.js?v=1.10.5";
+import { reflectSelectedFile } from "./instagram/file-picker.js?v=1.10.5";
+import { applyDateJump, closeDateSheet, openDateSheet } from "./instagram/date-jump.js?v=1.10.5";
+import { closeInstagramWrapped, downloadInstagramWrapped, openInstagramWrapped } from "./instagram/wrapped.js?v=1.10.5";
+import { cancelInstagramCopy, deleteAllInstagramImports, handleInstagramStorageClick, handleInstagramStorageSetting, initInstagramPersistence } from "./instagram/persistence.js?v=1.10.5";
+import { DEFAULT_IG_SETTINGS } from "./instagram/format.js?v=1.10.5";
+import { readInstagramSettings, writeInstagramSettings } from "./instagram/settings.js?v=1.10.5";
+import { applySenderSelection, closeActiveThread, initViewer, loadThread, setThreadOwner } from "./instagram/session.js?v=1.10.5";
+import { showOpenThread, showThreadSelector, syncBackButtons } from "./instagram/threads.js?v=1.10.5";
+import { syncAnonymizeControls } from "./instagram/anonymize.js?v=1.10.5";
+import { onAnonymizeChange, toggleAnonymize } from "./instagram/anonymize-toggle.js?v=1.10.5";
+import { gallery } from "./instagram/gallery.js?v=1.10.5";
+import { closeReactionPopover, handleReactionClick, isReactionPopoverOpen } from "./instagram/reactions.js?v=1.10.5";
 import {
     closeAllDrawers,
     closeMenu,
@@ -54,9 +54,9 @@ import {
     showToast,
     toggleMenu,
     toggleSidebar
-} from "./instagram/ui.js?v=1.10.4";
+} from "./instagram/ui.js?v=1.10.5";
 
-const IG_APP_VERSION = "1.10.4";
+const IG_APP_VERSION = "1.10.5";
 
 const theme = createThemeController({ iconSelector: "#ig-theme-toggle i" });
 

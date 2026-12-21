@@ -2,6 +2,19 @@
 
 All notable changes to ChatLume. Versions match the `?v=` release token (see `scripts/bump-version.mjs`).
 
+## 1.10.5
+
+### Fixed
+- **Exported chats with many attachments were slow to start and froze on every tap.** Measured on a 163 MB single `.html` (5,040 messages, 296 photos, 58 voice notes, 12 videos) at phone speed:
+  - The top bar appeared only after the whole file had been read (21 s): the script sat after the messages. It now sits above them, so the bar shows at once (0.3 s) with "Loading chat…"; a button tapped meanwhile runs as soon as the chat is ready.
+  - Every video and voice note in the file was read as it opened (freezes of up to 3 s). Players inside the file now start with `preload="none"` and load as they come near the screen.
+  - Each tap froze the page for 0.1–0.15 s while the browser re-checked 5,000 rows for visibility. Messages are now grouped by day (`<section class="ce-day">`), so it tracks about 120 blocks: taps take 0.02–0.05 s, a jump to the middle of the chat 0.03 s, and the file finishes loading in 8 s instead of 21.
+  - The date list and the media gallery are built the first time they are opened, and every photo shares one tap listener.
+
+### Tests
+- e2e phase 5: the script comes before the messages, "Loading chat…" clears when ready, far-away videos and voice notes are not read, a nearby video gets its first frame and length.
+- `tests/export.test.mjs`: script position, `preload="none"` for embedded players.
+
 ## 1.10.4
 
 ### Added
