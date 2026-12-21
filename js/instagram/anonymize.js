@@ -9,9 +9,9 @@
  * placeholder. Free of render imports so any module can use it.
  * ============================================================================
  */
-import { $ } from "../shared/dom.js?v=1.10.2";
-import { createAnonymizeView } from "../shared/anonymize.js?v=1.10.2";
-import { igState } from "./state.js?v=1.10.2";
+import { $ } from "../shared/dom.js?v=1.10.3";
+import { createAnonymizeView } from "../shared/anonymize.js?v=1.10.3";
+import { igState } from "./state.js?v=1.10.3";
 
 export const display = createAnonymizeView(() => ({
     messages: igState.messages,

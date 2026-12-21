@@ -23,17 +23,17 @@
  * scripts/bump-version.mjs.
  * ============================================================================
  */
-import { $, isVisible } from "./shared/dom.js?v=1.10.2";
-import { showCompatBannerIfNeeded } from "./shared/compat.js?v=1.10.2";
-import { overlayOf, popOverlayState } from "./shared/history.js?v=1.10.2";
-import { runSplashLoader } from "./shared/splash.js?v=1.10.2";
-import { warmOfflineLibraries } from "./shared/offline.js?v=1.10.2";
-import { createThemeController } from "./shared/theme.js?v=1.10.2";
-import { state } from "./whatsapp/state.js?v=1.10.2";
-import { cleanupMediaStore, closeMediaModal, handleMessageListClick } from "./whatsapp/media.js?v=1.10.2";
-import { handleViewportScroll, jumpToBottom } from "./whatsapp/render.js?v=1.10.2";
-import { handleSearch, handleSearchInput, handleSearchKeydown, handleSearchShortcut, navSearch, toggleSearch } from "./whatsapp/search.js?v=1.10.2";
-import { filterSidebarChats } from "./whatsapp/sidebar-search.js?v=1.10.2";
+import { $, isVisible } from "./shared/dom.js?v=1.10.3";
+import { showCompatBannerIfNeeded } from "./shared/compat.js?v=1.10.3";
+import { overlayOf, popOverlayState } from "./shared/history.js?v=1.10.3";
+import { runSplashLoader } from "./shared/splash.js?v=1.10.3";
+import { warmOfflineLibraries } from "./shared/offline.js?v=1.10.3";
+import { createThemeController } from "./shared/theme.js?v=1.10.3";
+import { state } from "./whatsapp/state.js?v=1.10.3";
+import { cleanupMediaStore, closeMediaModal, handleMessageListClick } from "./whatsapp/media.js?v=1.10.3";
+import { handleViewportScroll, jumpToBottom } from "./whatsapp/render.js?v=1.10.3";
+import { handleSearch, handleSearchInput, handleSearchKeydown, handleSearchShortcut, navSearch, toggleSearch } from "./whatsapp/search.js?v=1.10.3";
+import { filterSidebarChats } from "./whatsapp/sidebar-search.js?v=1.10.3";
 import {
     applySenderFilter,
     clearSenderFilter,
@@ -42,27 +42,27 @@ import {
     isSenderFilterDropdownOpen,
     toggleSender,
     toggleSenderFilterDropdown
-} from "./whatsapp/filter.js?v=1.10.2";
+} from "./whatsapp/filter.js?v=1.10.3";
 import {
     applyDateSheetSelection,
     cancelDateSheet,
     closeDateSheet,
     handleDateJumpAction
-} from "./whatsapp/date-jump.js?v=1.10.2";
-import { setupFileIntake } from "./whatsapp/file-picker.js?v=1.10.2";
-import { loadSavedSettings, syncSettingsControls } from "./whatsapp/settings-store.js?v=1.10.2";
-import { handleSettingChange, resetSettings } from "./whatsapp/settings-ui.js?v=1.10.2";
-import { closeActiveChat, initViewer, loadChatFile, setChatOwner } from "./whatsapp/session.js?v=1.10.2";
+} from "./whatsapp/date-jump.js?v=1.10.3";
+import { setupFileIntake } from "./whatsapp/file-picker.js?v=1.10.3";
+import { loadSavedSettings, syncSettingsControls } from "./whatsapp/settings-store.js?v=1.10.3";
+import { handleSettingChange, resetSettings } from "./whatsapp/settings-ui.js?v=1.10.3";
+import { closeActiveChat, initViewer, loadChatFile, setChatOwner } from "./whatsapp/session.js?v=1.10.3";
 import {
     cancelPersistCopy,
     deleteAllStoredImports,
     handleStoredListClick,
     initPersistentStorage
-} from "./whatsapp/persistence.js?v=1.10.2";
-import { closeWrapped, closeWrappedFromHistory, downloadWrappedGraphic, openWrapped } from "./whatsapp/wrapped.js?v=1.10.2";
-import { syncAnonymizeControls } from "./whatsapp/anonymize.js?v=1.10.2";
-import { onAnonymizeChange, toggleAnonymize } from "./whatsapp/anonymize-toggle.js?v=1.10.2";
-import { gallery } from "./whatsapp/gallery.js?v=1.10.2";
+} from "./whatsapp/persistence.js?v=1.10.3";
+import { closeWrapped, closeWrappedFromHistory, downloadWrappedGraphic, openWrapped } from "./whatsapp/wrapped.js?v=1.10.3";
+import { syncAnonymizeControls } from "./whatsapp/anonymize.js?v=1.10.3";
+import { onAnonymizeChange, toggleAnonymize } from "./whatsapp/anonymize-toggle.js?v=1.10.3";
+import { gallery } from "./whatsapp/gallery.js?v=1.10.3";
 import {
     closeAllDrawers,
     closeDrawer,
@@ -78,9 +78,9 @@ import {
     showToast,
     toggleMenu,
     toggleSidebar
-} from "./whatsapp/ui.js?v=1.10.2";
+} from "./whatsapp/ui.js?v=1.10.3";
 
-const APP_VERSION = "1.10.2";
+const APP_VERSION = "1.10.3";
 
 const theme = createThemeController({ iconSelector: "#theme-toggle i" });
 

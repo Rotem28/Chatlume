@@ -8,30 +8,30 @@
  * the empty viewer.
  * ============================================================================
  */
-import { exportChatAsHTML } from "../export.js?v=1.10.2";
-import { showSponsorPrompt } from "../support.js?v=1.10.2";
-import { $, nextFrame, wait } from "../shared/dom.js?v=1.10.2";
-import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.2";
-import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.2";
-import { initialsFor } from "../shared/text.js?v=1.10.2";
-import { loadZip } from "../shared/zip.js?v=1.10.2";
-import { baseName } from "../shared/media-types.js?v=1.10.2";
-import { clearSelectedFile } from "./file-picker.js?v=1.10.2";
-import { ISSUES_URL, state } from "./state.js?v=1.10.2";
-import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.2";
-import { buildMediaStore, cleanupMediaStore, closeMediaModal, lazyMedia } from "./media.js?v=1.10.2";
-import { gallery } from "./gallery.js?v=1.10.2";
-import { isMeSender, parseChatData, parseChatDataFromEntry } from "./parser.js?v=1.10.2";
-import { getChatSenders, populateSenderFilter, resetSenderFilterUI } from "./filter.js?v=1.10.2";
+import { exportChatAsHTML } from "../export.js?v=1.10.3";
+import { showSponsorPrompt } from "../support.js?v=1.10.3";
+import { $, nextFrame, wait } from "../shared/dom.js?v=1.10.3";
+import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.3";
+import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.3";
+import { initialsFor } from "../shared/text.js?v=1.10.3";
+import { loadZip } from "../shared/zip.js?v=1.10.3";
+import { baseName } from "../shared/media-types.js?v=1.10.3";
+import { clearSelectedFile } from "./file-picker.js?v=1.10.3";
+import { ISSUES_URL, state } from "./state.js?v=1.10.3";
+import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.3";
+import { buildMediaStore, cleanupMediaStore, closeMediaModal, lazyMedia } from "./media.js?v=1.10.3";
+import { gallery } from "./gallery.js?v=1.10.3";
+import { isMeSender, parseChatData, parseChatDataFromEntry } from "./parser.js?v=1.10.3";
+import { getChatSenders, populateSenderFilter, resetSenderFilterUI } from "./filter.js?v=1.10.3";
 import {
     isPersistentStorageEnabled,
     markStoredImportOpened,
     persistCurrentImport,
     renderStoredImports
-} from "./persistence.js?v=1.10.2";
-import { collectExportMessages, renderChatList, scrollToBottom } from "./render.js?v=1.10.2";
-import { setSearchEmptyState, toggleSearch, updateSearchCounter } from "./search.js?v=1.10.2";
-import { generateStats } from "./stats.js?v=1.10.2";
+} from "./persistence.js?v=1.10.3";
+import { collectExportMessages, renderChatList, scrollToBottom } from "./render.js?v=1.10.3";
+import { setSearchEmptyState, toggleSearch, updateSearchCounter } from "./search.js?v=1.10.3";
+import { generateStats } from "./stats.js?v=1.10.3";
 import {
     closeMenu,
     isMobileLayout,
@@ -43,7 +43,7 @@ import {
     showEmptyState,
     showToast,
     updateLoadingCopy
-} from "./ui.js?v=1.10.2";
+} from "./ui.js?v=1.10.3";
 
 const HOW_TO_EXPORT_CTA = `<a class="empty-cta" href="how-to-export.html"><i class="ph ph-question"></i> How to export WhatsApp chats</a>`;
 
@@ -350,12 +350,13 @@ export function refreshChatChrome() {
     refreshProfileName();
 }
 
-/** Adds the two HTML export choices to the header menu. */
+/** Adds the three HTML export choices to the header menu. */
 function ensureExportButton() {
     const menu = $("header-menu");
     if (!menu || $("export-chat-btn")) return;
 
-    const addButton = (id, label, icon, includeAttachments) => {
+    const addButton = (id, label, icon, attachments) => {
+        const includeAttachments = attachments !== "none";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "menu-item";
@@ -376,7 +377,8 @@ function ensureExportButton() {
                 const result = await exportChatAsHTML({
                     theme: "whatsapp",
                     colorScheme: document.body.classList.contains("light-theme") ? "light" : "dark",
-                    includeAttachments,
+                    includeAttachments: attachments === "zip",
+                    embedAttachments: attachments === "embed",
                     mediaStore: state.mediaStore,
                     title: `${state.chatTitle ? shownTitle() : "WhatsApp Chat"}${filterSuffix}`,
                     messageCount: exportedCount,
@@ -397,8 +399,9 @@ function ensureExportButton() {
         menu.appendChild(btn);
     };
 
-    addButton("export-chat-btn", "Export without attachments (.html)", "ph-file-text", false);
-    addButton("export-chat-media-btn", "Export with attachments (.zip)", "ph-file-zip", true);
+    addButton("export-chat-btn", "Export without attachments (.html)", "ph-file-text", "none");
+    addButton("export-chat-media-btn", "Export with attachments (.zip)", "ph-file-zip", "zip");
+    addButton("export-chat-embed-btn", "Export with attachments (single .html)", "ph-file-html", "embed");
 }
 
 /**

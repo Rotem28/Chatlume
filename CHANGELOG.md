@@ -2,6 +2,15 @@
 
 All notable changes to ChatLume. Versions match the `?v=` release token (see `scripts/bump-version.mjs`).
 
+## 1.10.3
+
+### Added
+- **Export with attachments (single .html)**, a third choice in the chat menu of both viewers. Every attachment (photos, stickers, video, voice notes and documents) is embedded in the one file as a `data:` URL, so it opens on its own. The `.zip` export's `index.html` shows broken images on Android: phone browsers open a downloaded file through a `content://` address and can't reach the `attachments` folder beside it. Each attachment is written once (a picture is no longer repeated in a link around it), the file is assembled in parts so no single string holds it, and a damaged attachment is skipped and counted as in the `.zip` export. Videos make the file large; the `.zip` export stays the lighter choice on a computer.
+
+### Tests
+- `tests/export.test.mjs`: one copy per attachment, every media kind, a file larger than one encoding chunk byte for byte, unsafe MIME types, look-alike placeholders in message text, damaged attachments.
+- e2e phase 4: the single `.html` opened alone in an empty folder (as a phone opens it) shows every photo and plays video and voice notes; the `.zip`'s `index.html` opened the same way shows the broken images it replaces.
+
 ## 1.10.2
 
 Photos from localized (Hebrew) WhatsApp exports, offline use after the page has opened, and a text-direction setting. Released under a new `?v=` token so browsers that cached 1.10.1 fetch these files (the service worker serves each `?v=` file cache-first).

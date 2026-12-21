@@ -93,3 +93,109 @@ describe("HTML export text direction", () => {
         assert.doesNotMatch(html, /dir="\\"><script>/);
     });
 });
+
+describe("single-file export (attachments embedded)", () => {
+    async function captureEmbedded(options) {
+        const createObjectURL = URL.createObjectURL;
+        const revokeObjectURL = URL.revokeObjectURL;
+        const previousDocument = globalThis.document;
+        let capturedBlob;
+        globalThis.document = { createElement: () => ({ style: {}, click() {} }), body: { appendChild() {}, removeChild() {} } };
+        URL.createObjectURL = (blob) => { capturedBlob = blob; return "blob:chatlume-test"; };
+        URL.revokeObjectURL = () => {};
+        try {
+            const result = await exportChatAsHTML({ embedAttachments: true, ...options });
+            return { result, blob: capturedBlob, html: await capturedBlob.text() };
+        } finally {
+            globalThis.document = previousDocument;
+            URL.createObjectURL = createObjectURL;
+            URL.revokeObjectURL = revokeObjectURL;
+        }
+    }
+    const entryOf = (bytes) => ({ getData: async () => new Blob([bytes]) });
+    const failingEntry = { getData: async () => { throw new Error("damaged"); } };
+    const dataUrls = (html) => [...html.matchAll(/data:([^;"]+);base64,([A-Za-z0-9+/=]*)/g)].map((m) => ({ mime: m[1], bytes: Buffer.from(m[2], "base64") }));
+    const msg = (media, text = "") => ({ type: "msg", sender: "שרה", time: "09:00", text, media });
+
+    test("each attachment is written once, as a data: URL, with no attachments/ folder", async () => {
+        const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5]);
+        const { result, html, blob } = await captureEmbedded({
+            messages: [msg([{ id: "p1", kind: "image", name: "IMG-1.jpg" }])],
+            mediaStore: new Map([["p1", { entry: entryOf(photo), mime: "image/jpeg" }]])
+        });
+        assert.equal(result.attachmentCount, 1);
+        assert.equal(result.failedCount, 0);
+        assert.equal(blob.type, "text/html;charset=utf-8");
+        const urls = dataUrls(html);
+        assert.equal(urls.length, 1, "the picture is not repeated in a link");
+        assert.equal(urls[0].mime, "image/jpeg");
+        assert.deepEqual(urls[0].bytes, photo);
+        assert.match(html, /<img class="ce-media-preview" src="data:image\/jpeg;base64,/);
+        assert.doesNotMatch(html, /attachments\/|chatlume-embed-/);
+        assert.match(html, /Attachments are embedded in this file \(1\)/);
+    });
+
+    test("video, voice notes and documents are embedded too", async () => {
+        const { html } = await captureEmbedded({
+            messages: [msg([
+                { id: "v", kind: "video", name: "VID-1.mp4" },
+                { id: "a", kind: "voice", name: "PTT-1.opus" },
+                { id: "d", kind: "document", name: "דוח.pdf" }
+            ])],
+            mediaStore: new Map([
+                ["v", { entry: entryOf(Buffer.from("video")), mime: "video/mp4" }],
+                ["a", { entry: entryOf(Buffer.from("voice")), mime: "audio/ogg" }],
+                ["d", { entry: entryOf(Buffer.from("%PDF-1.4")), mime: "application/pdf" }]
+            ])
+        });
+        assert.deepEqual(dataUrls(html).map((u) => [u.mime, u.bytes.toString()]),
+            [["video/mp4", "video"], ["audio/ogg", "voice"], ["application/pdf", "%PDF-1.4"]]);
+        assert.match(html, /<video class="ce-media-preview" controls preload="metadata"><source src="data:video\/mp4;base64,/);
+        assert.match(html, /<audio class="ce-media-audio" controls preload="metadata"><source src="data:audio\/ogg;base64,/);
+        assert.match(html, /href="data:application\/pdf;base64,[^"]+" download="דוח.pdf"/);
+    });
+
+    test("a file larger than one encoding chunk comes through byte for byte", async () => {
+        const big = Buffer.alloc(7 * 1024 * 1024 + 1);
+        for (let i = 0; i < big.length; i++) big[i] = (i * 31 + (i >> 9)) & 255;
+        const { html } = await captureEmbedded({
+            messages: [msg([{ id: "v", kind: "video", name: "VID-big.mp4" }])],
+            mediaStore: new Map([["v", { entry: entryOf(big), mime: "video/mp4" }]])
+        });
+        const [url] = dataUrls(html);
+        assert.equal(url.bytes.length, big.length);
+        assert.ok(url.bytes.equals(big));
+    });
+
+    test("an unsafe MIME type is sent as plain bytes", async () => {
+        const { html } = await captureEmbedded({
+            messages: [msg([{ id: "x", kind: "document", name: "x.bin" }])],
+            mediaStore: new Map([["x", { entry: entryOf(Buffer.from("x")), mime: "text/html\"><script>alert(1)</script>" }]])
+        });
+        assert.deepEqual(dataUrls(html).map((u) => u.mime), ["application/octet-stream"]);
+        assert.doesNotMatch(html, /<script>alert/);
+    });
+
+    test("message text that looks like a placeholder is left alone", async () => {
+        const { html } = await captureEmbedded({
+            messages: [msg([{ id: "p", kind: "image", name: "a.jpg" }], "chatlume-embed-0000000000000000-1")],
+            mediaStore: new Map([["p", { entry: entryOf(Buffer.from("img")), mime: "image/jpeg" }]])
+        });
+        assert.match(html, /chatlume-embed-0000000000000000-1/);
+        assert.equal(dataUrls(html).length, 1);
+    });
+
+    test("a damaged attachment is skipped and counted; the rest still export", async () => {
+        const { result, html } = await captureEmbedded({
+            messages: [msg([{ id: "bad", kind: "image", name: "bad.jpg" }, { id: "ok", kind: "image", name: "ok.jpg" }])],
+            mediaStore: new Map([
+                ["bad", { entry: failingEntry, mime: "image/jpeg" }],
+                ["ok", { entry: entryOf(Buffer.from("ok")), mime: "image/jpeg" }]
+            ])
+        });
+        assert.equal(result.attachmentCount, 1);
+        assert.equal(result.failedCount, 1);
+        assert.equal(dataUrls(html).length, 1);
+        assert.match(html, /bad\.jpg/, "the missing one still shows its name");
+    });
+});

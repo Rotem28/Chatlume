@@ -7,14 +7,14 @@
  * with html2canvas (bundled with the site, see shared/html2canvas.js).
  * ============================================================================
  */
-import { $, escapeHtml } from "../shared/dom.js?v=1.10.2";
-import { pushOverlayState, popOverlayState } from "../shared/history.js?v=1.10.2";
-import { SITE_URL, state } from "./state.js?v=1.10.2";
-import { formatDateLabel } from "./format.js?v=1.10.2";
-import { getColor } from "./render.js?v=1.10.2";
-import { showToast } from "./ui.js?v=1.10.2";
-import { display, shownTitle } from "./anonymize.js?v=1.10.2";
-import { loadHtml2Canvas as loadLibrary } from "../shared/html2canvas.js?v=1.10.2";
+import { $, escapeHtml } from "../shared/dom.js?v=1.10.3";
+import { pushOverlayState, popOverlayState } from "../shared/history.js?v=1.10.3";
+import { SITE_URL, state } from "./state.js?v=1.10.3";
+import { formatDateLabel } from "./format.js?v=1.10.3";
+import { getColor } from "./render.js?v=1.10.3";
+import { showToast } from "./ui.js?v=1.10.3";
+import { display, shownTitle } from "./anonymize.js?v=1.10.3";
+import { loadHtml2Canvas as loadLibrary } from "../shared/html2canvas.js?v=1.10.3";
 
 
 // ── Modal ───────────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 // Phase 4 browser checks: localized (Hebrew) ZIP exports show their photos,
 // and the ZIP reader loads with every outside host unreachable.
-import { mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { launch, sleep } from "./cdp.mjs";
 
@@ -94,6 +95,77 @@ try {
         await page.eval(`document.getElementById("setting-text-direction").value`) === "rtl" && d.dirs.join() === "rtl", JSON.stringify(d));
     await page.screenshot("phase4-text-direction-rtl");
     await setDirection("ltr");
+
+    // ═══ Export with attachments (single .html) ══════════════════════════════
+    // Android browsers open a downloaded .html through a content:// URI and
+    // can't see the folder around it. Each export is therefore opened ALONE,
+    // in an empty folder, to stand in for a phone.
+    await loadZip("WhatsApp Chat with Weekend Hikers.zip");
+    await page.eval(`(() => {
+        window.__downloads = [];
+        const original = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () {
+            if (this.download && this.href.startsWith("blob:")) { window.__downloads.push({ href: this.href, name: this.download }); return; }
+            return original.call(this);
+        };
+        return true;
+    })()`);
+    const download = async (buttonId) => {
+        const before = await page.eval(`window.__downloads.length`);
+        await page.click("#menu-toggle");
+        await sleep(200);
+        check(`export: the menu has ${buttonId}`, await page.eval(`!!document.getElementById(${JSON.stringify(buttonId)})`));
+        await page.click(`#${buttonId}`);
+        await page.waitFor(`window.__downloads.length > ${before}`, { timeout: 120000 });
+        return page.eval(`(async () => {
+            const d = window.__downloads.at(-1);
+            const bytes = new Uint8Array(await (await fetch(d.href)).arrayBuffer());
+            let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            return { name: d.name, base64: btoa(bin) };
+        })()`);
+    };
+    const openAlone = async (folder, html) => {
+        const dir = join(OUT, folder);
+        rmSync(dir, { recursive: true, force: true });
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "index.html"), html);
+        await page.goto(`file://${join(dir, "index.html")}`);
+        await sleep(1500);
+        return page.eval(`(async () => {
+            const imgs = [...document.querySelectorAll("img.ce-media-preview")];
+            const players = [...document.querySelectorAll("video.ce-media-preview, audio.ce-media-audio")];
+            await Promise.all(players.map((p) => p.readyState >= 1 ? 0 : new Promise((r) => { p.addEventListener("loadedmetadata", r, { once: true }); p.addEventListener("error", r, { once: true }); p.querySelector("source")?.addEventListener("error", r, { once: true }); setTimeout(r, 4000); p.load(); })));
+            return {
+                images: imgs.length,
+                imagesShown: imgs.filter((i) => i.complete && i.naturalWidth > 0).length,
+                players: players.length,
+                playersReady: players.filter((p) => p.readyState >= 1 && p.duration > 0).length,
+                downloads: [...document.querySelectorAll("a.ce-media-download")].map((a) => a.href.slice(0, 5)),
+                notice: document.querySelector(".ce-notice")?.textContent || ""
+            };
+        })()`);
+    };
+
+    const single = await download("export-chat-embed-btn");
+    check("single .html: downloads as one .html file", /\.html$/.test(single.name), single.name);
+    const singleHtml = Buffer.from(single.base64, "base64").toString("utf8");
+    check("single .html: refers to no outside file", !/(src|href)="attachments\//.test(singleHtml));
+    let alone = await openAlone("embed-alone", singleHtml);
+    check("single .html opened alone: every photo and sticker shows", alone.images > 0 && alone.imagesShown === alone.images, JSON.stringify(alone));
+    check("single .html opened alone: video and voice notes are playable", alone.players > 0 && alone.playersReady === alone.players, JSON.stringify(alone));
+    check("single .html opened alone: documents download from the file itself", alone.downloads.length > 0 && alone.downloads.every((h) => h === "data:"), JSON.stringify(alone.downloads));
+    check("single .html: says the attachments are inside it", /embedded in this file/.test(alone.notice), alone.notice);
+    await page.screenshot("phase4-single-html-alone");
+
+    // The ZIP's index.html opened the same way shows what a phone saw.
+    await loadZip("WhatsApp Chat with Weekend Hikers.zip");
+    await page.eval(`(() => { window.__downloads = []; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download && this.href.startsWith("blob:")) { window.__downloads.push({ href: this.href, name: this.download }); return; } return o.call(this); }; return true; })()`);
+    const zipped = await download("export-chat-media-btn");
+    const zipPath = join(OUT, "zip-export.zip");
+    writeFileSync(zipPath, Buffer.from(zipped.base64, "base64"));
+    const zipIndex = execFileSync("unzip", ["-p", zipPath, "index.html"]).toString();
+    alone = await openAlone("zip-index-alone", zipIndex);
+    check("ZIP's index.html opened without its folder: photos break (the phone problem)", alone.images > 0 && alone.imagesShown === 0, JSON.stringify(alone));
 
     // ═══ Connection lost after the page opened ═══════════════════════════════
     // Open the viewer online, then cut every connection — the site's own server

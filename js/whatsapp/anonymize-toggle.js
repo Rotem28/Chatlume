@@ -7,18 +7,18 @@
  * stored chats, Wrapped, search results — without reloading the chat.
  * ============================================================================
  */
-import { $ } from "../shared/dom.js?v=1.10.2";
-import { getScrollAnchor, restoreScrollAnchor } from "../shared/virtual-list.js?v=1.10.2";
-import { state } from "./state.js?v=1.10.2";
-import { display } from "./anonymize.js?v=1.10.2";
-import { populateSenderFilter } from "./filter.js?v=1.10.2";
-import { refreshStorageSettingsUI, renderStoredImports } from "./persistence.js?v=1.10.2";
-import { renderChatList } from "./render.js?v=1.10.2";
-import { handleSearch } from "./search.js?v=1.10.2";
-import { refreshChatChrome } from "./session.js?v=1.10.2";
-import { generateStats } from "./stats.js?v=1.10.2";
-import { closeMenu, showToast } from "./ui.js?v=1.10.2";
-import { populateWrappedGraphic } from "./wrapped.js?v=1.10.2";
+import { $ } from "../shared/dom.js?v=1.10.3";
+import { getScrollAnchor, restoreScrollAnchor } from "../shared/virtual-list.js?v=1.10.3";
+import { state } from "./state.js?v=1.10.3";
+import { display } from "./anonymize.js?v=1.10.3";
+import { populateSenderFilter } from "./filter.js?v=1.10.3";
+import { refreshStorageSettingsUI, renderStoredImports } from "./persistence.js?v=1.10.3";
+import { renderChatList } from "./render.js?v=1.10.3";
+import { handleSearch } from "./search.js?v=1.10.3";
+import { refreshChatChrome } from "./session.js?v=1.10.3";
+import { generateStats } from "./stats.js?v=1.10.3";
+import { closeMenu, showToast } from "./ui.js?v=1.10.3";
+import { populateWrappedGraphic } from "./wrapped.js?v=1.10.3";
 
 const listeners = new Set();
 
