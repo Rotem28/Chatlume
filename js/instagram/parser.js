@@ -8,14 +8,14 @@
  * and message helpers are covered by tests/instagram.test.mjs.
  * ============================================================================
  */
-import { countEmojis } from "../shared/emoji.js?v=1.10.3";
-import { baseName, detectMediaType } from "../shared/media-types.js?v=1.10.3";
-import { tailRange } from "../shared/virtual-list.js?v=1.10.3";
-import { initialsFor } from "../shared/text.js?v=1.10.3";
-import { normalizeReactions } from "../shared/reactions.js?v=1.10.3";
-import { fixMojibake } from "./mojibake.js?v=1.10.3";
-import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.3";
-import { IG_MAX_RENDERED, igState } from "./state.js?v=1.10.3";
+import { countEmojis } from "../shared/emoji.js?v=1.10.4";
+import { baseName, detectMediaType } from "../shared/media-types.js?v=1.10.4";
+import { tailRange } from "../shared/virtual-list.js?v=1.10.4";
+import { initialsFor } from "../shared/text.js?v=1.10.4";
+import { normalizeReactions } from "../shared/reactions.js?v=1.10.4";
+import { fixMojibake } from "./mojibake.js?v=1.10.4";
+import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.4";
+import { IG_MAX_RENDERED, igState } from "./state.js?v=1.10.4";
 
 // ── Thread discovery ────────────────────────────────────────────────────────
 

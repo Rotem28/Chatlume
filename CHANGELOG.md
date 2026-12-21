@@ -2,6 +2,24 @@
 
 All notable changes to ChatLume. Versions match the `?v=` release token (see `scripts/bump-version.mjs`).
 
+## 1.10.4
+
+### Added
+- **Exported chats are interactive**, offline. Every `.html` export (without attachments, the `.zip`'s `index.html`, and the single `.html`) now carries a small script, `js/export-runtime.js`, copied into the file so nothing is fetched:
+  - **Top bar** with the chat's name, search, jump to date, and media.
+  - **Search** (also Ctrl+F or /): every match highlighted, a counter, previous / next, Enter and Shift+Enter, Esc to close. Case-insensitive, Hebrew included; it starts from where you are reading. Matches are painted with the CSS Custom Highlight API, so the page itself is never changed and a search in a 30,000-message chat takes a fraction of a second on a phone; browsers without that API mark the current match only.
+  - **Floating date** while scrolling, as in WhatsApp; tap it, or the calendar button, for **Jump to date**: every day with its message count, the current day marked, and a filter.
+  - **Photos full screen**: tap a photo (or press Enter on it); pinch or double-tap to zoom, drag to pan, swipe for the next or previous one, swipe down or Esc to close, ←/→ and the mouse wheel on a computer. Shows who sent it and when, with "Show in chat" and Save.
+  - **Media, links and docs**: a grid of every photo and video, a list of documents and contacts (with download), and a list of links; each jumps to its message.
+  - **Voice notes** in WhatsApp's style: a round play button, a seek bar, the time, and 1× / 1.5× / 2× for all of them; starting one pauses the others.
+  - **Smart loading**: rows off screen aren't painted (`content-visibility`) and photos load as they come into view, so a long chat opens and scrolls quickly on a phone.
+- With JavaScript off, an export still shows the whole chat as before, with the browser's own players.
+- Attachment cards in an export say what they are (`data-kind`), so a photo missing from the export isn't listed as a document.
+
+### Tests
+- e2e phase 5: each export opened from disk, alone, on a phone with real touch gestures (swipe, double tap, pinch) and on a computer (keyboard, mouse wheel), in Hebrew, without highlight support, with JavaScript off, and from the Instagram viewer; nothing is fetched, no script errors, nothing in a chat or a search can run.
+- `tests/export.test.mjs`: one inline script, message text can't open or close one, the script loads nothing, attachment kinds.
+
 ## 1.10.3
 
 ### Added

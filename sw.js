@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chatlume-v1.10.3';
+const CACHE_NAME = 'chatlume-v1.10.4';
 const OFFLINE_FALLBACK = 'index.html';
 // Scripts, modules and styles are addressed with a release token (`?v=`).
 // A page from one release therefore only ever asks for that release's files,
@@ -25,6 +25,7 @@ const ASSETS_TO_CACHE = [
     versioned('js/shared/html2canvas.js'),
     versioned('js/shared/offline.js'),
     versioned('js/export.js'),
+    versioned('js/export-runtime.js'),
     versioned('js/instagram.js'),
     versioned('js/instagram/anonymize-toggle.js'),
     versioned('js/instagram/anonymize.js'),

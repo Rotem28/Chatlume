@@ -15,8 +15,8 @@ import {
     parseDateLabel,
     parseTimestamp,
     resolveDateOrder
-} from "../whatsapp-parser.js?v=1.10.3";
-import { state } from "./state.js?v=1.10.3";
+} from "../whatsapp-parser.js?v=1.10.4";
+import { state } from "./state.js?v=1.10.4";
 
 /** Wraps `value` in the bracket style chosen in Settings. */
 export function applyBrackets(value, bracketStyle) {
