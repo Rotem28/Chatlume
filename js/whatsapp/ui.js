@@ -8,12 +8,12 @@
  * these read `state` only for counts and flags.
  * ============================================================================
  */
-import { $, q, escapeHtml, replayClass } from "../shared/dom.js?v=1.10.4";
-import { createConfirmSheet } from "../shared/confirm-sheet.js?v=1.10.4";
-import { pushOverlayState } from "../shared/history.js?v=1.10.4";
-import { createToast } from "../shared/toast.js?v=1.10.4";
-import { animateStatsIn } from "../shared/stats-panel.js?v=1.10.4";
-import { state } from "./state.js?v=1.10.4";
+import { $, q, escapeHtml, replayClass } from "../shared/dom.js?v=1.10.5";
+import { createConfirmSheet } from "../shared/confirm-sheet.js?v=1.10.5";
+import { pushOverlayState } from "../shared/history.js?v=1.10.5";
+import { createToast } from "../shared/toast.js?v=1.10.5";
+import { animateStatsIn } from "../shared/stats-panel.js?v=1.10.5";
+import { state } from "./state.js?v=1.10.5";
 
 export const showToast = createToast("toast");
 

@@ -23,9 +23,22 @@
 export function chatlumeExportRuntime() {
   'use strict';
   var doc = document;
-  var list = doc.querySelector('.ce-list');
-  if (!list || doc.documentElement.hasAttribute('data-ce-ready')) return;
-  doc.documentElement.setAttribute('data-ce-ready', '');
+  if (doc.documentElement.hasAttribute('data-ce-boot')) return;
+  doc.documentElement.setAttribute('data-ce-boot', '');
+  // This script sits above the messages, so the bar shows at once; the rest
+  // starts when the whole file has been read (start(), at DOMContentLoaded).
+  // A file with its attachments inside can take a while to read on a phone.
+  var list = null;
+  var ready = false;
+  var queued = null;
+  var actions = {};
+  function whenReady(name) {
+    return function () {
+      if (ready) { actions[name](this); return; }
+      queued = { name: name, from: this };
+      bar.classList.add('ce-waiting');
+    };
+  }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
   function el(tag, cls, text) {
@@ -51,15 +64,27 @@ export function chatlumeExportRuntime() {
     return h ? h + ':' + (m % 60 < 10 ? '0' : '') + (m % 60) + ':' + ss : m + ':' + ss;
   }
 
-  // Which day each message belongs to, in chat order.
-  var dates = Array.prototype.slice.call(list.querySelectorAll('.ce-date'));
+  // Which day each message belongs to: one pass over the chat, made the
+  // first time it is needed.
+  var dates = [];
+  var dayMap = null;
+  var dayCounts = null;
   function dayOf(node) {
-    var label = '';
-    for (var i = 0; i < dates.length; i++) {
-      if (dates[i].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) label = dates[i].textContent;
-      else break;
+    if (!dayMap) {
+      dayMap = new Map();
+      dayCounts = new Map();
+      var label = '', current = null;
+      // Rows sit in day blocks (<section class="ce-day">); walk them in order.
+      var items = list.querySelectorAll('.ce-date, .ce-row, .ce-system');
+      for (var i = 0; i < items.length; i++) {
+        var c = items[i];
+        if (c.classList.contains('ce-date')) { label = c.textContent; current = c; dayCounts.set(c, 0); continue; }
+        dayMap.set(c, label);
+        if (current && c.classList.contains('ce-row')) dayCounts.set(current, dayCounts.get(current) + 1);
+      }
     }
-    return label;
+    var row = node.closest('.ce-row, .ce-system');
+    return row ? dayMap.get(row) || '' : '';
   }
 
   // Scroll a message into view and flash it.
@@ -123,10 +148,17 @@ export function chatlumeExportRuntime() {
   var dateBtn = button('ce-icon-btn', 'Jump to date', '📅');
   var galleryBtn = button('ce-icon-btn', 'Media, links and docs', '🖼️');
   barTitle.setAttribute('dir', 'auto');
+  var barStatus = el('span', 'ce-bar-status', 'Loading chat…');
+  barStatus.setAttribute('role', 'status');
+  bar.classList.add('ce-loading');
   bar.appendChild(barTitle);
+  bar.appendChild(barStatus);
   bar.appendChild(searchBtn);
-  if (dates.length) bar.appendChild(dateBtn);
+  bar.appendChild(dateBtn);
   bar.appendChild(galleryBtn);
+  on(searchBtn, 'click', whenReady('search'));
+  on(dateBtn, 'click', whenReady('dates'));
+  on(galleryBtn, 'click', whenReady('gallery'));
 
   // Search row, shown in place of the title.
   var searchRow = el('div', 'ce-search');
@@ -147,6 +179,15 @@ export function chatlumeExportRuntime() {
 
   var wrapEl = doc.querySelector('.ce-wrap') || doc.body;
   wrapEl.insertBefore(bar, wrapEl.firstChild);
+
+  if (doc.readyState === 'loading') on(doc, 'DOMContentLoaded', start);
+  else start();
+
+  function start() {
+  list = doc.querySelector('.ce-list');
+  if (!list) { bar.remove(); return; }
+  dates = Array.prototype.slice.call(list.querySelectorAll('.ce-date'));
+  if (!dates.length) dateBtn.remove();
 
   // ── Search ──────────────────────────────────────────────────────────────
   // Matches are kept as Ranges and painted with the CSS Custom Highlight API,
@@ -260,7 +301,7 @@ export function chatlumeExportRuntime() {
     bar.classList.remove('ce-searching');
     searchBtn.focus();
   }
-  on(searchBtn, 'click', openSearch);
+  actions.search = openSearch;
   on(closeSearchBtn, 'click', closeSearch);
   on(prevBtn, 'click', function () { goTo(current - 1); });
   on(nextBtn, 'click', function () { goTo(current + 1); });
@@ -315,48 +356,57 @@ export function chatlumeExportRuntime() {
     if (!ticking) { ticking = true; requestAnimationFrame(updateFloat); }
   }, { passive: true });
 
-  var dateSheet = makeSheet('Jump to date', 'ce-date-sheet');
-  var dateFilter = el('input', 'ce-sheet-filter');
-  dateFilter.type = 'search';
-  dateFilter.placeholder = 'Filter days, e.g. 2024';
-  dateFilter.setAttribute('aria-label', 'Filter days');
-  dateFilter.setAttribute('data-autofocus', '');
-  var dateList = el('div', 'ce-date-list');
-  dateSheet.body.appendChild(dateFilter);
-  dateSheet.body.appendChild(dateList);
-  var dateButtons = dates.map(function (d, i) {
-    var b = el('button', 'ce-date-item');
-    b.type = 'button';
-    var label = el('span', null, d.textContent);
-    var count = 0;
-    for (var n = d.nextElementSibling; n && !n.classList.contains('ce-date'); n = n.nextElementSibling) {
-      if (n.classList.contains('ce-row')) count++;
-    }
-    b.appendChild(label);
-    b.appendChild(el('small', null, count + (count === 1 ? ' message' : ' messages')));
-    on(b, 'click', function () {
+  var dateSheet = null;
+  var dateFilter, dateButtons;
+  function buildDateSheet() {
+    dateSheet = makeSheet('Jump to date', 'ce-date-sheet');
+    dateFilter = el('input', 'ce-sheet-filter');
+    dateFilter.type = 'search';
+    dateFilter.placeholder = 'Filter days, e.g. 2024';
+    dateFilter.setAttribute('aria-label', 'Filter days');
+    dateFilter.setAttribute('data-autofocus', '');
+    var dateList = el('div', 'ce-date-list');
+    dateSheet.body.appendChild(dateFilter);
+    dateSheet.body.appendChild(dateList);
+    dayOf(list);
+    var frag = doc.createDocumentFragment();
+    dateButtons = dates.map(function (d, i) {
+      var b = el('button', 'ce-date-item');
+      b.type = 'button';
+      var count = dayCounts.get(d) || 0;
+      b.appendChild(el('span', null, d.textContent));
+      b.appendChild(el('small', null, count + (count === 1 ? ' message' : ' messages')));
+      b.dataset.index = String(i);
+      frag.appendChild(b);
+      return b;
+    });
+    dateList.appendChild(frag);
+    on(dateList, 'click', function (e) {
+      var b = e.target.closest('.ce-date-item');
+      if (!b) return;
       dateSheet.close(true);
-      reveal(dates[i], 'start');
+      reveal(dates[Number(b.dataset.index)], 'start');
       dateBtn.focus();
     });
-    dateList.appendChild(b);
-    return b;
-  });
-  on(dateFilter, 'input', function () {
-    var q = dateFilter.value.trim().toLocaleLowerCase();
-    dateButtons.forEach(function (b, i) { b.hidden = q && dates[i].textContent.toLocaleLowerCase().indexOf(q) < 0; });
-  });
-  dateSheet.onOpen = function () {
-    dateFilter.value = '';
-    dateButtons.forEach(function (b) { b.hidden = false; b.classList.remove('current'); });
-    var i = Math.max(0, dateAtTop());
-    if (dateButtons[i]) {
-      dateButtons[i].classList.add('current');
-      dateButtons[i].scrollIntoView({ block: 'center' });
-    }
+    on(dateFilter, 'input', function () {
+      var q = dateFilter.value.trim().toLocaleLowerCase();
+      dateButtons.forEach(function (b, i) { b.hidden = q && dates[i].textContent.toLocaleLowerCase().indexOf(q) < 0; });
+    });
+    dateSheet.onOpen = function () {
+      dateFilter.value = '';
+      dateButtons.forEach(function (b) { b.hidden = false; b.classList.remove('current'); });
+      var i = Math.max(0, dateAtTop());
+      if (dateButtons[i]) {
+        dateButtons[i].classList.add('current');
+        dateButtons[i].scrollIntoView({ block: 'center' });
+      }
+    };
+  }
+  actions.dates = function (from) {
+    if (!dateSheet) buildDateSheet();
+    dateSheet.open(from || dateBtn);
   };
-  on(dateBtn, 'click', function () { dateSheet.open(dateBtn); });
-  on(floatDate, 'click', function () { dateSheet.open(dateBtn); });
+  on(floatDate, 'click', function () { actions.dates(dateBtn); });
 
   // ── Photos full screen ────────────────────────────────────────────────────
   var photos = Array.prototype.slice.call(list.querySelectorAll('img.ce-media-preview'));
@@ -436,19 +486,32 @@ export function chatlumeExportRuntime() {
     doc.documentElement.classList.remove('ce-locked');
     if (lbReturn && lbReturn.focus) lbReturn.focus();
   }
-  photos.forEach(function (img, i) {
-    var link = img.closest('a');
-    var target = link || img;
-    if (!link) {
+  // One listener for every photo in the chat, not one per photo.
+  photos.forEach(function (img) {
+    img.classList.add('ce-zoomable');
+    if (!img.closest('a')) {
       img.tabIndex = 0;
       img.setAttribute('role', 'button');
       img.setAttribute('aria-label', 'Open photo ' + (img.alt || ''));
     }
-    img.classList.add('ce-zoomable');
-    on(target, 'click', function (e) { e.preventDefault(); openPhoto(i, target); });
-    on(target, 'keydown', function (e) {
-      if (!link && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPhoto(i, target); }
-    });
+  });
+  function photoFrom(target) {
+    if (!target || !target.closest) return null;
+    var link = target.closest('a.ce-media-preview-link');
+    var img = link ? link.querySelector('img.ce-media-preview') : target.closest('img.ce-media-preview');
+    return img && list.contains(img) ? { img: img, from: link || img } : null;
+  }
+  on(list, 'click', function (e) {
+    var hit = photoFrom(e.target);
+    if (!hit) return;
+    e.preventDefault();
+    openPhoto(photos.indexOf(hit.img), hit.from);
+  });
+  on(list, 'keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (!e.target.matches || !e.target.matches('img.ce-media-preview')) return;
+    e.preventDefault();
+    openPhoto(photos.indexOf(e.target), e.target);
   });
   on(lbClose, 'click', closePhoto);
   on(lbPrev, 'click', function () { showPhoto(lbIndex - 1); });
@@ -563,128 +626,134 @@ export function chatlumeExportRuntime() {
   on(lbImg, 'dblclick', function (e) { e.preventDefault(); });
 
   // ── Media, links and docs ─────────────────────────────────────────────────
-  var gallery = makeSheet('Media, links and docs', 'ce-gallery');
-  var tabs = el('div', 'ce-tabs');
-  tabs.setAttribute('role', 'tablist');
-  gallery.body.appendChild(tabs);
-  var panes = {};
-  function addTab(key, label, count) {
-    var t = el('button', 'ce-tab', label + ' (' + count + ')');
-    t.type = 'button';
-    t.setAttribute('role', 'tab');
-    t.dataset.tab = key;
-    var pane = el('div', 'ce-pane ce-pane-' + key);
-    pane.setAttribute('role', 'tabpanel');
-    pane.hidden = true;
-    if (!count) pane.appendChild(el('p', 'ce-empty', 'Nothing here'));
-    on(t, 'click', function () { selectTab(key); });
-    tabs.appendChild(t);
-    gallery.body.appendChild(pane);
-    panes[key] = { tab: t, pane: pane };
-    return pane;
-  }
-  function selectTab(key) {
-    Object.keys(panes).forEach(function (k) {
-      var on_ = k === key;
-      panes[k].tab.setAttribute('aria-selected', on_ ? 'true' : 'false');
-      panes[k].pane.hidden = !on_;
+  var gallery = null;
+  function buildGallery() {
+    gallery = makeSheet('Media, links and docs', 'ce-gallery');
+    var tabs = el('div', 'ce-tabs');
+    tabs.setAttribute('role', 'tablist');
+    gallery.body.appendChild(tabs);
+    var panes = {};
+    function addTab(key, label, count) {
+      var t = el('button', 'ce-tab', label + ' (' + count + ')');
+      t.type = 'button';
+      t.setAttribute('role', 'tab');
+      t.dataset.tab = key;
+      var pane = el('div', 'ce-pane ce-pane-' + key);
+      pane.setAttribute('role', 'tabpanel');
+      pane.hidden = true;
+      if (!count) pane.appendChild(el('p', 'ce-empty', 'Nothing here'));
+      on(t, 'click', function () { selectTab(key); });
+      tabs.appendChild(t);
+      gallery.body.appendChild(pane);
+      panes[key] = { tab: t, pane: pane };
+      return pane;
+    }
+    function selectTab(key) {
+      Object.keys(panes).forEach(function (k) {
+        var on_ = k === key;
+        panes[k].tab.setAttribute('aria-selected', on_ ? 'true' : 'false');
+        panes[k].pane.hidden = !on_;
+      });
+    }
+    function jumpFromGallery(node) {
+      gallery.close(true);
+      reveal(node);
+      galleryBtn.focus();
+    }
+
+    var mediaNodes = Array.prototype.slice.call(list.querySelectorAll('img.ce-media-preview, video.ce-media-preview'));
+    var mediaPane = addTab('media', 'Media', mediaNodes.length);
+    var grid = el('div', 'ce-grid');
+    mediaPane.appendChild(grid);
+    mediaNodes.forEach(function (node) {
+      var tile = el('button', 'ce-tile');
+      tile.type = 'button';
+      var card = node.closest('.ce-media');
+      var name = card && card.querySelector('.ce-media-name');
+      tile.setAttribute('aria-label', (node.tagName === 'IMG' ? 'Photo ' : 'Video ') + (name ? name.textContent : ''));
+      if (node.tagName === 'IMG') {
+        var thumb = el('img');
+        thumb.loading = 'lazy';
+        thumb.decoding = 'async';
+        thumb.alt = '';
+        thumb.src = node.getAttribute('src');
+        tile.appendChild(thumb);
+        on(tile, 'click', function () { gallery.close(true); openPhoto(photos.indexOf(node), galleryBtn); });
+      } else {
+        tile.classList.add('ce-tile-video');
+        tile.appendChild(el('span', 'ce-tile-play', '▶'));
+        tile.appendChild(el('span', 'ce-tile-name', name ? name.textContent : 'Video'));
+        on(tile, 'click', function () { jumpFromGallery(node); });
+      }
+      grid.appendChild(tile);
     });
+
+    // Documents, archives and contacts. A file the export didn't contain
+    // ("missing") is not listed, whatever its name.
+    var docCards = Array.prototype.slice.call(list.querySelectorAll('.ce-media')).filter(function (card) {
+      return /^(document|archive|contact)$/.test(card.getAttribute('data-kind') || '');
+    });
+    var docsPane = addTab('docs', 'Docs', docCards.length);
+    docCards.forEach(function (card) {
+      var row = el('div', 'ce-list-item');
+      var main = el('button', 'ce-list-main');
+      main.type = 'button';
+      var name = card.querySelector('.ce-media-name');
+      var icon = card.querySelector('.ce-media-icon');
+      main.appendChild(el('span', 'ce-list-icon', icon ? icon.textContent : '📄'));
+      var text = el('span', 'ce-list-text');
+      text.appendChild(el('span', 'ce-list-title', name ? name.textContent : 'Document'));
+      text.appendChild(el('span', 'ce-list-sub', dayOf(card)));
+      main.appendChild(text);
+      on(main, 'click', function () { jumpFromGallery(card); });
+      row.appendChild(main);
+      var dl = card.querySelector('a.ce-media-download');
+      if (dl) {
+        var save = el('a', 'ce-icon-btn', '⬇');
+        save.href = dl.getAttribute('href');
+        save.setAttribute('download', dl.getAttribute('download') || '');
+        save.setAttribute('aria-label', 'Download ' + (name ? name.textContent : ''));
+        save.title = 'Download';
+        row.appendChild(save);
+      }
+      docsPane.appendChild(row);
+    });
+
+    var links = Array.prototype.slice.call(list.querySelectorAll('.ce-text a[href], .ce-share a[href]')).filter(function (a) {
+      return /^https?:/i.test(a.getAttribute('href') || '');
+    });
+    var linksPane = addTab('links', 'Links', links.length);
+    links.forEach(function (a) {
+      var row = el('div', 'ce-list-item');
+      var main = el('button', 'ce-list-main');
+      main.type = 'button';
+      main.appendChild(el('span', 'ce-list-icon', '🔗'));
+      var text = el('span', 'ce-list-text');
+      var title = el('span', 'ce-list-title', a.getAttribute('href'));
+      title.setAttribute('dir', 'ltr');
+      text.appendChild(title);
+      text.appendChild(el('span', 'ce-list-sub', dayOf(a)));
+      main.appendChild(text);
+      on(main, 'click', function () { jumpFromGallery(a); });
+      var open = el('a', 'ce-icon-btn', '↗');
+      open.href = a.getAttribute('href');
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.setAttribute('aria-label', 'Open link');
+      open.title = 'Open link (needs internet)';
+      row.appendChild(main);
+      row.appendChild(open);
+      linksPane.appendChild(row);
+    });
+    gallery.onOpen = function () {
+      var selected = tabs.querySelector('[aria-selected="true"]');
+      if (!selected) selectTab(mediaNodes.length || (!docCards.length && !links.length) ? 'media' : docCards.length ? 'docs' : 'links');
+    };
   }
-  function jumpFromGallery(node) {
-    gallery.close(true);
-    reveal(node);
-    galleryBtn.focus();
-  }
-
-  var mediaNodes = Array.prototype.slice.call(list.querySelectorAll('img.ce-media-preview, video.ce-media-preview'));
-  var mediaPane = addTab('media', 'Media', mediaNodes.length);
-  var grid = el('div', 'ce-grid');
-  mediaPane.appendChild(grid);
-  mediaNodes.forEach(function (node) {
-    var tile = el('button', 'ce-tile');
-    tile.type = 'button';
-    var card = node.closest('.ce-media');
-    var name = card && card.querySelector('.ce-media-name');
-    tile.setAttribute('aria-label', (node.tagName === 'IMG' ? 'Photo ' : 'Video ') + (name ? name.textContent : ''));
-    if (node.tagName === 'IMG') {
-      var thumb = el('img');
-      thumb.loading = 'lazy';
-      thumb.decoding = 'async';
-      thumb.alt = '';
-      thumb.src = node.getAttribute('src');
-      tile.appendChild(thumb);
-      on(tile, 'click', function () { gallery.close(true); openPhoto(photos.indexOf(node), galleryBtn); });
-    } else {
-      tile.classList.add('ce-tile-video');
-      tile.appendChild(el('span', 'ce-tile-play', '▶'));
-      tile.appendChild(el('span', 'ce-tile-name', name ? name.textContent : 'Video'));
-      on(tile, 'click', function () { jumpFromGallery(node); });
-    }
-    grid.appendChild(tile);
-  });
-
-  // Documents, archives and contacts. A file the export didn't contain
-  // ("missing") is not listed, whatever its name.
-  var docCards = Array.prototype.slice.call(list.querySelectorAll('.ce-media')).filter(function (card) {
-    return /^(document|archive|contact)$/.test(card.getAttribute('data-kind') || '');
-  });
-  var docsPane = addTab('docs', 'Docs', docCards.length);
-  docCards.forEach(function (card) {
-    var row = el('div', 'ce-list-item');
-    var main = el('button', 'ce-list-main');
-    main.type = 'button';
-    var name = card.querySelector('.ce-media-name');
-    var icon = card.querySelector('.ce-media-icon');
-    main.appendChild(el('span', 'ce-list-icon', icon ? icon.textContent : '📄'));
-    var text = el('span', 'ce-list-text');
-    text.appendChild(el('span', 'ce-list-title', name ? name.textContent : 'Document'));
-    text.appendChild(el('span', 'ce-list-sub', dayOf(card)));
-    main.appendChild(text);
-    on(main, 'click', function () { jumpFromGallery(card); });
-    row.appendChild(main);
-    var dl = card.querySelector('a.ce-media-download');
-    if (dl) {
-      var save = el('a', 'ce-icon-btn', '⬇');
-      save.href = dl.getAttribute('href');
-      save.setAttribute('download', dl.getAttribute('download') || '');
-      save.setAttribute('aria-label', 'Download ' + (name ? name.textContent : ''));
-      save.title = 'Download';
-      row.appendChild(save);
-    }
-    docsPane.appendChild(row);
-  });
-
-  var links = Array.prototype.slice.call(list.querySelectorAll('.ce-text a[href], .ce-share a[href]')).filter(function (a) {
-    return /^https?:/i.test(a.getAttribute('href') || '');
-  });
-  var linksPane = addTab('links', 'Links', links.length);
-  links.forEach(function (a) {
-    var row = el('div', 'ce-list-item');
-    var main = el('button', 'ce-list-main');
-    main.type = 'button';
-    main.appendChild(el('span', 'ce-list-icon', '🔗'));
-    var text = el('span', 'ce-list-text');
-    var title = el('span', 'ce-list-title', a.getAttribute('href'));
-    title.setAttribute('dir', 'ltr');
-    text.appendChild(title);
-    text.appendChild(el('span', 'ce-list-sub', dayOf(a)));
-    main.appendChild(text);
-    on(main, 'click', function () { jumpFromGallery(a); });
-    var open = el('a', 'ce-icon-btn', '↗');
-    open.href = a.getAttribute('href');
-    open.target = '_blank';
-    open.rel = 'noopener noreferrer';
-    open.setAttribute('aria-label', 'Open link');
-    open.title = 'Open link (needs internet)';
-    row.appendChild(main);
-    row.appendChild(open);
-    linksPane.appendChild(row);
-  });
-  gallery.onOpen = function () {
-    var selected = tabs.querySelector('[aria-selected="true"]');
-    if (!selected) selectTab(mediaNodes.length || (!docCards.length && !links.length) ? 'media' : docCards.length ? 'docs' : 'links');
+  actions.gallery = function (from) {
+    if (!gallery) buildGallery();
+    gallery.open(from || galleryBtn);
   };
-  on(galleryBtn, 'click', function () { gallery.open(galleryBtn); });
 
   // ── Voice notes ───────────────────────────────────────────────────────────
   var SPEEDS = [1, 1.5, 2];
@@ -720,7 +789,7 @@ export function chatlumeExportRuntime() {
       if (!dragging) seek.value = d ? String(Math.round(audio.currentTime / d * 1000)) : '0';
       seek.style.setProperty('--ce-progress', (seek.value / 10) + '%');
       time.textContent = audio.paused && !audio.currentTime
-        ? fmtTime(d)
+        ? (d ? fmtTime(d) : '')
         : fmtTime(audio.currentTime) + (d ? ' / ' + fmtTime(d) : '');
     }
     function state() {
@@ -782,4 +851,30 @@ export function chatlumeExportRuntime() {
       openSearch();
     }
   });
+
+  // ── Videos and voice notes load as they near the screen ───────────────────
+  // In a file with its attachments inside, each one starts with preload
+  // "none": loading them all at once froze the page on a phone. Here a
+  // player asks for its length and first frame once it is about to be seen.
+  var media = list.querySelectorAll('video[preload="none"], audio[preload="none"]');
+  if (media.length && 'IntersectionObserver' in window) {
+    var nearby = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var m = entry.target;
+        nearby.unobserve(m);
+        m.preload = 'metadata';
+        if (m.readyState === 0 && m.networkState !== 2) m.load();
+      });
+    }, { rootMargin: '600px 0px' });
+    for (var mi = 0; mi < media.length; mi++) nearby.observe(media[mi]);
+  }
+
+  // ── Ready ─────────────────────────────────────────────────────────────────
+  ready = true;
+  bar.classList.remove('ce-loading', 'ce-waiting');
+  barStatus.remove();
+  doc.documentElement.setAttribute('data-ce-ready', '');
+  if (queued) { var q = queued; queued = null; actions[q.name](q.from); }
+  }
 }

@@ -150,8 +150,9 @@ describe("single-file export (attachments embedded)", () => {
         });
         assert.deepEqual(dataUrls(html).map((u) => [u.mime, u.bytes.toString()]),
             [["video/mp4", "video"], ["audio/ogg", "voice"], ["application/pdf", "%PDF-1.4"]]);
-        assert.match(html, /<video class="ce-media-preview" controls preload="metadata"><source src="data:video\/mp4;base64,/);
-        assert.match(html, /<audio class="ce-media-audio" controls preload="metadata"><source src="data:audio\/ogg;base64,/);
+        // Embedded players wait until they near the screen (preload "none").
+        assert.match(html, /<video class="ce-media-preview" controls preload="none"><source src="data:video\/mp4;base64,/);
+        assert.match(html, /<audio class="ce-media-audio" controls preload="none"><source src="data:audio\/ogg;base64,/);
         assert.match(html, /href="data:application\/pdf;base64,[^"]+" download="דוח.pdf"/);
     });
 
@@ -211,7 +212,7 @@ describe("interactive features in the export", () => {
         const html = await captureExport({ messages });
         assert.equal((html.match(/<script\b/gi) || []).length, 1);
         assert.match(html, /<script>\(function chatlumeExportRuntime\(\)/);
-        assert.match(html, /\}\)\(\);<\/script>\s*<\/body>/);
+        assert.match(html, /\}\)\(\);<\/script>\s*<main class="ce-list">/);
     });
 
     test("message text cannot open or close a script", async () => {
@@ -222,7 +223,7 @@ describe("interactive features in the export", () => {
 
     test("the script loads nothing from anywhere", async () => {
         const html = await captureExport({ messages });
-        const script = html.slice(html.lastIndexOf("<script>"));
+        const script = html.slice(html.indexOf("<script>"), html.indexOf("</script>"));
         assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|import\(|new Worker|sendBeacon|https?:\/\//);
     });
 
@@ -230,5 +231,14 @@ describe("interactive features in the export", () => {
         const html = await captureExport({ messages });
         assert.match(html, /<div class="ce-media" data-kind="document">/);
         assert.match(html, /<div class="ce-media" data-kind="missing">/);
+    });
+});
+
+describe("export loading order", () => {
+    test("the script comes before the messages, after the header", async () => {
+        const html = await captureExport({ messages: [{ type: "msg", sender: "A", time: "1", text: "hi" }] });
+        const script = html.indexOf("<script>");
+        assert.ok(html.indexOf('<header class="ce-header">') < script);
+        assert.ok(script < html.indexOf('<main class="ce-list">'));
     });
 });

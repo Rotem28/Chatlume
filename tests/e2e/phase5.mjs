@@ -106,6 +106,18 @@ try {
     // ═══ Phone: single .html, opened alone ════════════════════════════════════
     await asPhone();
     let errors = await openFile(writeAlone("p5-single", singleHikers));
+    check("load: the script sits above the messages, so the bar shows before they are read",
+        html.indexOf("<script>") > 0 && html.indexOf("<script>") < html.indexOf('<main class="ce-list">'));
+    check("load: when ready, 'Loading chat…' is gone and the buttons are live",
+        await page.eval(`document.documentElement.hasAttribute("data-ce-ready") && !document.querySelector(".ce-bar-status") && !document.querySelector(".ce-bar").classList.contains("ce-loading")`));
+    const lazy = await page.eval(`(() => { const m = [...document.querySelectorAll(".ce-list video, .ce-list audio")]; const far = m.filter((x) => x.getBoundingClientRect().top > innerHeight + 700); return { total: m.length, far: far.length, farLoaded: far.filter((x) => x.readyState > 0 || x.preload !== "none").length }; })()`);
+    check("load: videos and voice notes far down the chat are not read yet", lazy.total > 0 && lazy.far > 0 && lazy.farLoaded === 0, JSON.stringify(lazy));
+    await page.eval(`document.querySelector(".ce-list video").scrollIntoView({ block: "center" })`);
+    await page.waitFor(`document.querySelector(".ce-list video").readyState > 0`, { timeout: 10000 }).catch(() => {});
+    check("load: a video near the screen gets its first frame and length",
+        await page.eval(`(() => { const v = document.querySelector(".ce-list video"); return v.preload === "metadata" && v.readyState > 0 && v.duration > 0; })()`));
+    await page.eval(`window.scrollTo(0, 0)`);
+    await sleep(200);
     check("phone: top bar with the chat's name and three actions",
         await page.eval(`document.querySelector(".ce-bar-title").textContent === "Weekend Hikers" && document.querySelectorAll(".ce-bar > .ce-icon-btn").length === 3`));
     await page.screenshot("p5-phone-top");
