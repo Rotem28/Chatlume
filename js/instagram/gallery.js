@@ -6,15 +6,15 @@
  * messages, media store, lightbox, Anonymize view and "Jump to message".
  * ============================================================================
  */
-import { createGallery } from "../shared/gallery.js?v=1.10.2";
-import { formatBytes } from "../shared/media-types.js?v=1.10.2";
-import { releaseMediaUrlIfUnused } from "../shared/media-urls.js?v=1.10.2";
-import { igState } from "./state.js?v=1.10.2";
-import { display } from "./anonymize.js?v=1.10.2";
-import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.2";
-import { ensureMediaUrl, openMediaModal } from "./media.js?v=1.10.2";
-import { jumpToMessage } from "./search.js?v=1.10.2";
-import { showToast } from "./ui.js?v=1.10.2";
+import { createGallery } from "../shared/gallery.js?v=1.10.3";
+import { formatBytes } from "../shared/media-types.js?v=1.10.3";
+import { releaseMediaUrlIfUnused } from "../shared/media-urls.js?v=1.10.3";
+import { igState } from "./state.js?v=1.10.3";
+import { display } from "./anonymize.js?v=1.10.3";
+import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.3";
+import { ensureMediaUrl, openMediaModal } from "./media.js?v=1.10.3";
+import { jumpToMessage } from "./search.js?v=1.10.3";
+import { showToast } from "./ui.js?v=1.10.3";
 
 export const gallery = createGallery({
     prefix: "ig-gallery",

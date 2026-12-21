@@ -1,9 +1,11 @@
 /**
- * ChatLume HTML Export (v1.10.2)
+ * ChatLume HTML Export (v1.10.3)
  *
  * Builds a self-contained, themed HTML document from already-parsed message
- * data. Exports can be downloaded as a standalone HTML file or as a ZIP
- * package containing the HTML and its referenced attachments. All CSS is
+ * data. Exports can be downloaded as a standalone HTML file, as a ZIP
+ * package containing the HTML and its referenced attachments, or as one HTML
+ * file with every attachment embedded in it (for phones, whose browsers open
+ * a downloaded file without access to the folder around it). All CSS is
  * inlined and uses the system font stack, so the files have no dependencies.
  *
  * @param {Object}   opts
@@ -12,6 +14,8 @@
  * @param {"whatsapp"|"instagram"} [opts.theme]  Visual theme.
  * @param {"light"|"dark"} [opts.colorScheme] Viewer color scheme.
  * @param {boolean} [opts.includeAttachments] Package referenced media in ZIP.
+ * @param {boolean} [opts.embedAttachments] Embed referenced media in one
+ *                                        .html file (wins over the ZIP).
  * @param {Map} [opts.mediaStore] Media records keyed by attachment ID.
  * @param {string}   [opts.title]         Chat title shown in the header.
  * @param {number}   [opts.messageCount]  Total message count for the header.
@@ -22,15 +26,16 @@
  *     { type: "msg", sender, time, isMe, color, text,
  *       media: [{ kind, name }], shareLink?, shareText?, reactions? }
  */
-import { describeReactionGroup, groupReactions } from './shared/reactions.js?v=1.10.2';
-import { buildRichText, safeHttpUrl } from './shared/text.js?v=1.10.2';
-import { loadZip } from './shared/zip.js?v=1.10.2';
+import { describeReactionGroup, groupReactions } from './shared/reactions.js?v=1.10.3';
+import { buildRichText, safeHttpUrl } from './shared/text.js?v=1.10.3';
+import { loadZip } from './shared/zip.js?v=1.10.3';
 
 export async function exportChatAsHTML({
   filename,
   theme = 'whatsapp',
   colorScheme = 'dark',
   includeAttachments = false,
+  embedAttachments = false,
   mediaStore = new Map(),
   title = 'Chat',
   messageCount = 0,
@@ -42,6 +47,14 @@ export async function exportChatAsHTML({
   const baseFilename = `chatlume-${filenameSlug(title) || 'export'}-${dateStamp}`;
   const buildDocument = (mediaPaths) =>
     buildExportDocument({ theme, colorScheme, title, messageCount, messages, today, mediaPaths, textDirection });
+
+  if (embedAttachments) {
+    const zip = await loadZip();
+    const { mediaPaths, failedCount } = await collectEmbeddedMedia(zip, messages, mediaStore);
+    const html = buildDocument(mediaPaths);
+    triggerDownload(await assembleEmbeddedDocument(html, mediaPaths), filename || `${baseFilename}.html`);
+    return { attachmentCount: mediaPaths.size, failedCount };
+  }
 
   if (!includeAttachments) {
     const html = buildDocument(new Map());
@@ -71,37 +84,105 @@ export async function exportChatAsHTML({
  */
 async function addExportMedia(zip, zipWriter, messages, mediaStore) {
   const mediaPaths = new Map();
-  const failed = new Set();
+  const failedCount = await forEachExportMedia(zip, messages, mediaStore, async ({ id, name, mime, blob, index }) => {
+    const archivePath = `attachments/${String(index).padStart(4, '0')}-${name}`;
+    await zipWriter.add(archivePath, new zip.BlobReader(blob), { level: 0 });
+    mediaPaths.set(id, {
+      archivePath,
+      href: archivePath.split('/').map(encodeURIComponent).join('/'),
+      mime,
+    });
+  });
+  return { mediaPaths, failedCount };
+}
+
+/**
+ * Reads each referenced attachment once (a message may repeat one) and hands
+ * it to `onMedia`. A damaged attachment is skipped and counted.
+ */
+async function forEachExportMedia(zip, messages, mediaStore, onMedia) {
+  const seen = new Set();
+  let failedCount = 0;
   let index = 0;
 
   for (const item of messages) {
     for (const attachment of item?.media || []) {
-      if (!attachment.id || mediaPaths.has(attachment.id) || failed.has(attachment.id)) continue;
+      if (!attachment.id || seen.has(attachment.id)) continue;
+      seen.add(attachment.id);
       const media = mediaStore.get(attachment.id);
       if (!media?.entry) continue;
 
       // The message's own name first: in Anonymize mode it is the masked one.
-      const filename = safeArchiveFilename(attachment.name || media.name || `attachment-${index + 1}`);
-      const archivePath = `attachments/${String(++index).padStart(4, '0')}-${filename}`;
+      const name = safeArchiveFilename(attachment.name || media.name || `attachment-${index + 1}`);
       const mime = media.mime || 'application/octet-stream';
       let blob;
       try {
         blob = await media.entry.getData(new zip.BlobWriter(mime));
       } catch (error) {
         console.warn('[ChatLume] Skipped an attachment that could not be read:', error);
-        failed.add(attachment.id);
+        failedCount += 1;
         continue;
       }
-      await zipWriter.add(archivePath, new zip.BlobReader(blob), { level: 0 });
-      mediaPaths.set(attachment.id, {
-        archivePath,
-        href: archivePath.split('/').map(encodeURIComponent).join('/'),
-        mime,
-      });
+      await onMedia({ id: attachment.id, name, mime, blob, index: ++index });
     }
   }
 
-  return { mediaPaths, failedCount: failed.size };
+  return failedCount;
+}
+
+// ── Single-file export (attachments embedded) ───────────────────────────────
+// The page is built with a placeholder in place of each attachment's address,
+// then split at the placeholders and joined with the attachments as data:
+// URLs. Parts stay separate Blobs, so no single string ever holds the whole
+// file: a chat with hundreds of megabytes of video still exports.
+
+/** MIME types a data: URL can carry as-is; anything else is sent as bytes. */
+const SAFE_MIME = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i;
+const BASE64_CHUNK = 3 * 1024 * 1024; // a multiple of 3, so chunks join cleanly
+
+async function collectEmbeddedMedia(zip, messages, mediaStore) {
+  const mediaPaths = new Map();
+  // Random per export, so no message text can contain a placeholder.
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+  const failedCount = await forEachExportMedia(zip, messages, mediaStore, async ({ id, mime, blob, index }) => {
+    mediaPaths.set(id, {
+      href: `chatlume-embed-${nonce}-${index}`,
+      mime: SAFE_MIME.test(mime) ? mime : 'application/octet-stream',
+      blob,
+      embedded: true,
+    });
+  });
+  return { mediaPaths, failedCount };
+}
+
+async function assembleEmbeddedDocument(html, mediaPaths) {
+  const byPlaceholder = new Map([...mediaPaths.values()].map((m) => [m.href, m]));
+  if (!byPlaceholder.size) return new Blob([html], { type: 'text/html;charset=utf-8' });
+
+  const nonce = byPlaceholder.keys().next().value.split('-')[2];
+  const parts = [];
+  let last = 0;
+  for (const match of html.matchAll(new RegExp(`chatlume-embed-${nonce}-\\d+`, 'g'))) {
+    const media = byPlaceholder.get(match[0]);
+    if (!media) continue;
+    parts.push(html.slice(last, match.index), `data:${media.mime};base64,`);
+    for await (const chunk of base64Chunks(media.blob)) parts.push(chunk);
+    last = match.index + match[0].length;
+  }
+  parts.push(html.slice(last));
+  return new Blob(parts, { type: 'text/html;charset=utf-8' });
+}
+
+/** Base64 of a Blob, a few megabytes at a time, each chunk its own Blob. */
+async function* base64Chunks(blob) {
+  for (let offset = 0; offset < blob.size; offset += BASE64_CHUNK) {
+    const bytes = new Uint8Array(await blob.slice(offset, offset + BASE64_CHUNK).arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    yield new Blob([btoa(binary)]);
+  }
 }
 
 /** A chat title reduced to something every file system accepts. */
@@ -158,9 +239,12 @@ function buildExportDocument({ theme, colorScheme, title, messageCount, messages
   const body = renderMessages(messages, theme, mediaPaths, textDirection);
   const includedCount = mediaPaths.size;
   const hasMedia = messages.some((item) => item?.media?.length);
-  const mediaNotice = includedCount
-    ? `Attachments are included in the <code>attachments</code> folder (${includedCount.toLocaleString()}). Keep that folder beside this HTML file.`
-    : MEDIA_NOTICE;
+  const embedded = [...mediaPaths.values()].some((m) => m.embedded);
+  const mediaNotice = !includedCount
+    ? MEDIA_NOTICE
+    : embedded
+      ? `Attachments are embedded in this file (${includedCount.toLocaleString()}), so it opens on its own, on a phone too.`
+      : `Attachments are included in the <code>attachments</code> folder (${includedCount.toLocaleString()}). Keep that folder beside this HTML file.`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -249,14 +333,18 @@ function renderMediaCards(media, mediaPaths) {
     let preview = '';
     if (included) {
       const href = escapeAttr(included.href);
-      if (kind === 'image' || kind === 'sticker') {
+      if ((kind === 'image' || kind === 'sticker') && included.embedded) {
+        // Embedded: the picture is written once, without a link that would
+        // carry a second copy of it.
+        preview = `<img class="ce-media-preview" src="${href}" alt="${escapeAttr(name)}">`;
+      } else if (kind === 'image' || kind === 'sticker') {
         preview = `<a class="ce-media-preview-link" href="${href}" target="_blank" rel="noopener noreferrer"><img class="ce-media-preview" src="${href}" alt="${escapeAttr(name)}"></a>`;
       } else if (kind === 'video') {
         preview = `<video class="ce-media-preview" controls preload="metadata"><source src="${href}" type="${escapeAttr(included.mime)}"></video>`;
       } else if (kind === 'audio' || kind === 'voice') {
         preview = `<audio class="ce-media-audio" controls preload="metadata"><source src="${href}" type="${escapeAttr(included.mime)}"></audio>`;
       } else {
-        preview = `<a class="ce-media-download" href="${href}" download>Download attachment</a>`;
+        preview = `<a class="ce-media-download" href="${href}" download="${escapeAttr(name)}">Download attachment</a>`;
       }
     }
     return `<div class="ce-media"><div class="ce-media-heading"><span class="ce-media-icon">${icon}</span><span class="ce-media-info"><span class="ce-media-label">${escapeHtml(label)}</span><span class="ce-media-name">${escapeHtml(name)}</span></span></div>${preview}</div>`;

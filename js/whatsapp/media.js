@@ -13,19 +13,19 @@
  * NFC/NFD spellings and case never keep a file from being found.
  * ============================================================================
  */
-import { attachmentLookupKey } from "../whatsapp-parser.js?v=1.10.2";
-import { baseName, detectMediaType, formatBytes, labelForMediaKind } from "../shared/media-types.js?v=1.10.2";
-import { createLazyMediaLoader } from "../shared/lazy-media.js?v=1.10.2";
-import { createMediaModal } from "../shared/media-modal.js?v=1.10.2";
+import { attachmentLookupKey } from "../whatsapp-parser.js?v=1.10.3";
+import { baseName, detectMediaType, formatBytes, labelForMediaKind } from "../shared/media-types.js?v=1.10.3";
+import { createLazyMediaLoader } from "../shared/lazy-media.js?v=1.10.3";
+import { createMediaModal } from "../shared/media-modal.js?v=1.10.3";
 import {
     clearMediaStore,
     downloadMediaItem,
     ensureMediaUrl as ensureUrl,
     releaseMediaUrlIfUnused
-} from "../shared/media-urls.js?v=1.10.2";
-import { state } from "./state.js?v=1.10.2";
-import { showToast } from "./ui.js?v=1.10.2";
-import { display } from "./anonymize.js?v=1.10.2";
+} from "../shared/media-urls.js?v=1.10.3";
+import { state } from "./state.js?v=1.10.3";
+import { showToast } from "./ui.js?v=1.10.3";
+import { display } from "./anonymize.js?v=1.10.3";
 
 /** An attachment's name as shown (and downloaded) — masked in Anonymize mode. */
 const shownMediaName = (media) => display.fileName(media.name);

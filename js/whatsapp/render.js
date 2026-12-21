@@ -7,23 +7,23 @@
  * Also produces the normalised message list the HTML export consumes.
  * ============================================================================
  */
-import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.2";
-import { colorForName } from "../shared/colors.js?v=1.10.2";
-import { formatBytes, labelForMediaKind } from "../shared/media-types.js?v=1.10.2";
-import { buildMaskedRichText, buildRichText, highlightOutsideTags, maskTextForSharing } from "../shared/text.js?v=1.10.2";
-import { releaseOffscreenMediaUrls } from "../shared/media-urls.js?v=1.10.2";
+import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.3";
+import { colorForName } from "../shared/colors.js?v=1.10.3";
+import { formatBytes, labelForMediaKind } from "../shared/media-types.js?v=1.10.3";
+import { buildMaskedRichText, buildRichText, highlightOutsideTags, maskTextForSharing } from "../shared/text.js?v=1.10.3";
+import { releaseOffscreenMediaUrls } from "../shared/media-urls.js?v=1.10.3";
 import {
     clampRenderRange,
     createBottomPin,
     paginateOnScroll,
     syncScrollLatestButton,
     tailRange
-} from "../shared/virtual-list.js?v=1.10.2";
-import { BATCH_SIZE, MAX_RENDERED_ITEMS, state } from "./state.js?v=1.10.2";
-import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.2";
-import { lazyMedia } from "./media.js?v=1.10.2";
-import { display } from "./anonymize.js?v=1.10.2";
-import { closeMenu } from "./ui.js?v=1.10.2";
+} from "../shared/virtual-list.js?v=1.10.3";
+import { BATCH_SIZE, MAX_RENDERED_ITEMS, state } from "./state.js?v=1.10.3";
+import { formatDateLabel, formatMessageTime } from "./format.js?v=1.10.3";
+import { lazyMedia } from "./media.js?v=1.10.3";
+import { display } from "./anonymize.js?v=1.10.3";
+import { closeMenu } from "./ui.js?v=1.10.3";
 
 /** Colour for a sender's name label, stable for the life of the chat. */
 export const getColor = (name) => colorForName(name, state.colorMap);

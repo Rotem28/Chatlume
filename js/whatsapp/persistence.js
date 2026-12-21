@@ -13,15 +13,15 @@
  * the dependency pointing one way (session → persistence).
  * ============================================================================
  */
-import * as storage from "../storage.js?v=1.10.2";
-import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.2";
-import { formatBytes } from "../shared/media-types.js?v=1.10.2";
-import { readStored, removeStored, writeStored } from "../shared/safe-storage.js?v=1.10.2";
-import { STORAGE_KEYS, state } from "./state.js?v=1.10.2";
-import { display, shownTitle } from "./anonymize.js?v=1.10.2";
-import { askConfirm, isMobileLayout, setSidebarState, showToast } from "./ui.js?v=1.10.2";
-import { saveSettings, syncSettingsControls } from "./settings-store.js?v=1.10.2";
-import { filterSidebarChats } from "./sidebar-search.js?v=1.10.2";
+import * as storage from "../storage.js?v=1.10.3";
+import { $, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.3";
+import { formatBytes } from "../shared/media-types.js?v=1.10.3";
+import { readStored, removeStored, writeStored } from "../shared/safe-storage.js?v=1.10.3";
+import { STORAGE_KEYS, state } from "./state.js?v=1.10.3";
+import { display, shownTitle } from "./anonymize.js?v=1.10.3";
+import { askConfirm, isMobileLayout, setSidebarState, showToast } from "./ui.js?v=1.10.3";
+import { saveSettings, syncSettingsControls } from "./settings-store.js?v=1.10.3";
+import { filterSidebarChats } from "./sidebar-search.js?v=1.10.3";
 
 /**
  * Callbacks supplied by session.js:

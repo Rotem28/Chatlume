@@ -7,28 +7,28 @@
  * second pick mid-way can't interleave with the first.
  * ============================================================================
  */
-import { exportChatAsHTML } from "../export.js?v=1.10.2";
-import { resetDropTarget } from "./file-picker.js?v=1.10.2";
-import { showSponsorPrompt } from "../support.js?v=1.10.2";
-import { $, q, replayClass, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.2";
-import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.2";
-import { clearMediaStore } from "../shared/media-urls.js?v=1.10.2";
-import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.2";
-import { loadZip } from "../shared/zip.js?v=1.10.2";
-import { fixMojibake } from "./mojibake.js?v=1.10.2";
-import { tailRange } from "../shared/virtual-list.js?v=1.10.2";
-import { IG_MAX_RENDERED, igState } from "./state.js?v=1.10.2";
-import { cleanupZip, lazyMedia } from "./media.js?v=1.10.2";
-import { gallery } from "./gallery.js?v=1.10.2";
-import { closeReactionPopover } from "./reactions.js?v=1.10.2";
-import { buildMediaStore, findThreads, folderLabel, initialsFor, parseMessageFile, parseMessages, sortMessageFiles, sortMessagesChronologically } from "./parser.js?v=1.10.2";
-import { collectExportMessages, renderChatList, scrollToBottom, syncScrollLatest } from "./render.js?v=1.10.2";
-import { isSearchOpen, toggleSearch } from "./search.js?v=1.10.2";
-import { showThreadSelector, syncBackButtons } from "./threads.js?v=1.10.2";
-import { persistInstagramImport, markInstagramImportOpened } from "./persistence.js?v=1.10.2";
-import { countBySender, filterMessagesBySender, getInstagramSenderSummary, getInstagramSenders } from "./filter.js?v=1.10.2";
-import { initialThreadSelection } from "./threads-model.js?v=1.10.2";
-import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.2";
+import { exportChatAsHTML } from "../export.js?v=1.10.3";
+import { resetDropTarget } from "./file-picker.js?v=1.10.3";
+import { showSponsorPrompt } from "../support.js?v=1.10.3";
+import { $, q, replayClass, escapeAttribute, escapeHtml } from "../shared/dom.js?v=1.10.3";
+import { exceedsCompatLimit, fileTooLargeMessage } from "../shared/compat.js?v=1.10.3";
+import { clearMediaStore } from "../shared/media-urls.js?v=1.10.3";
+import { inferOwner, renderIdentitySelect } from "../shared/identity.js?v=1.10.3";
+import { loadZip } from "../shared/zip.js?v=1.10.3";
+import { fixMojibake } from "./mojibake.js?v=1.10.3";
+import { tailRange } from "../shared/virtual-list.js?v=1.10.3";
+import { IG_MAX_RENDERED, igState } from "./state.js?v=1.10.3";
+import { cleanupZip, lazyMedia } from "./media.js?v=1.10.3";
+import { gallery } from "./gallery.js?v=1.10.3";
+import { closeReactionPopover } from "./reactions.js?v=1.10.3";
+import { buildMediaStore, findThreads, folderLabel, initialsFor, parseMessageFile, parseMessages, sortMessageFiles, sortMessagesChronologically } from "./parser.js?v=1.10.3";
+import { collectExportMessages, renderChatList, scrollToBottom, syncScrollLatest } from "./render.js?v=1.10.3";
+import { isSearchOpen, toggleSearch } from "./search.js?v=1.10.3";
+import { showThreadSelector, syncBackButtons } from "./threads.js?v=1.10.3";
+import { persistInstagramImport, markInstagramImportOpened } from "./persistence.js?v=1.10.3";
+import { countBySender, filterMessagesBySender, getInstagramSenderSummary, getInstagramSenders } from "./filter.js?v=1.10.3";
+import { initialThreadSelection } from "./threads-model.js?v=1.10.3";
+import { display, shownTitle, syncAnonymizeControls } from "./anonymize.js?v=1.10.3";
 import {
     closeMenu,
     generateStats,
@@ -40,7 +40,7 @@ import {
     showErrorState,
     showToast,
     yieldToPaint
-} from "./ui.js?v=1.10.2";
+} from "./ui.js?v=1.10.3";
 
 /** "Load DMs" button: validates the picked file, then scans the ZIP. */
 export async function initViewer({ file: fileOverride = null, record = null } = {}) {
@@ -365,12 +365,13 @@ export function refreshThreadChrome() {
 
 export { populateInstagramSenderFilter };
 
-/** Adds the two HTML export choices to the header menu. */
+/** Adds the three HTML export choices to the header menu. */
 function ensureExportButton() {
     const menu = $("ig-header-menu");
     if (!menu || $("ig-export-chat-btn")) return;
 
-    const addButton = (id, label, icon, includeAttachments) => {
+    const addButton = (id, label, icon, attachments) => {
+        const includeAttachments = attachments !== "none";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "menu-item";
@@ -385,7 +386,8 @@ function ensureExportButton() {
                 const result = await exportChatAsHTML({
                     theme: "instagram",
                     colorScheme: document.body.classList.contains("light-theme") ? "light" : "dark",
-                    includeAttachments,
+                    includeAttachments: attachments === "zip",
+                    embedAttachments: attachments === "embed",
                     mediaStore: igState.mediaStore,
                     title: `${shownTitle()}${igState.selectedSenders.length ? ` (${getInstagramSenderSummary(igState.selectedSenders.map(display.name))})` : ""}`,
                     messageCount: visibleMessageCount(),
@@ -405,6 +407,7 @@ function ensureExportButton() {
         menu.appendChild(btn);
     };
 
-    addButton("ig-export-chat-btn", "Export without attachments (.html)", "ph-file-text", false);
-    addButton("ig-export-chat-media-btn", "Export with attachments (.zip)", "ph-file-zip", true);
+    addButton("ig-export-chat-btn", "Export without attachments (.html)", "ph-file-text", "none");
+    addButton("ig-export-chat-media-btn", "Export with attachments (.zip)", "ph-file-zip", "zip");
+    addButton("ig-export-chat-embed-btn", "Export with attachments (single .html)", "ph-file-html", "embed");
 }
